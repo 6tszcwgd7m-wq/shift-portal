@@ -1008,6 +1008,7 @@
     };
 
     const DEFAULT_STATE = {
+      _initialized: true,
       settings: {
         shiftRate: 1800,
         commissionRate: 300,
@@ -1021,22 +1022,7 @@
         baseCurrency: 'TRY',
         amount: 52650,
       },
-      rammahShifts: [
-        { id: 'r-1', date: '18/11', site: 'bayram (1.5 shift) + 1/2 shift concord', count: 2, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-2', date: '19/11', site: '3 container in concord', count: 1, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-3', date: '21/11', site: 'concord', count: 1, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-4', date: '23/11', site: 'concord (including 1 night shift 10pm)', count: 4, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-5', date: '24/11', site: 'concord', count: 2, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-6', date: '26/11', site: 'concord container', count: 1, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-7', date: '27/11', site: 'momentum', count: 1, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-8', date: '29/11', site: 'decibell Limak', count: 2, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-9', date: '30/11', site: 'limak containers (evening)', count: 1, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-10', date: '02/12', site: 'concord container', count: 1, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-11', date: '2-3/12', site: 'Concord & Artemis (double shift)', count: 2, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-12', date: '04/12', site: 'concord', count: 1, spentFlag: false, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-13', date: '16/11', site: 'bayram place (received & spent)', count: 1, spentFlag: true, paidFromWork: false, archived: false, needsReview: false },
-        { id: 'r-14', date: '17/11', site: 'concord (received & spent)', count: 2, spentFlag: true, paidFromWork: false, archived: false, needsReview: false },
-      ],
+      rammahShifts: [],
       workers: [
         {
           id: 'w-mayar',
@@ -1044,20 +1030,11 @@
           username: 'mayar',
           password: 'mayar123',
           commission: false,
-          outOfPocketRShifts: 2,
-          shifts: [
-            { id: 'm-1', date: '18/11', site: 'bayram', count: 1.5, needsReview: false, paidFromWork: false },
-            { id: 'm-2', date: '19/11', site: '3 container in concord', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'm-3', date: '21/11', site: 'concord', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'm-4', date: '23/11', site: 'concord', count: 3, needsReview: false, paidFromWork: false },
-            { id: 'm-5', date: '24/11', site: 'concord', count: 2, needsReview: false, paidFromWork: false },
-            { id: 'm-6', date: '26/11', site: 'concord container', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'm-7', date: '27/11', site: 'momentum', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'm-8', date: '29/11', site: 'decibell Limak', count: 2, needsReview: false, paidFromWork: false },
-            { id: 'm-9', date: '30/11', site: 'limak containers (evening)', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'm-10', date: '02/12', site: 'concord container', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'm-11', date: '2-3/12', site: 'Concord & Artemis (double shift)', count: 2, needsReview: false, paidFromWork: false },
-          ],
+          commissionRate: 0,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
         },
         {
           id: 'w-omar',
@@ -1065,14 +1042,11 @@
           username: 'omar',
           password: 'omar123',
           commission: false,
-          outOfPocketRShifts: 1,
-          shifts: [
-            { id: 'o-1', date: '18/11', site: 'bayram', count: 1.5, needsReview: false, paidFromWork: false },
-            { id: 'o-2', date: '23/11', site: 'concord', count: 3, needsReview: false, paidFromWork: false },
-            { id: 'o-3', date: '24/11', site: 'concord', count: 2, needsReview: false, paidFromWork: false },
-            { id: 'o-4', date: '29/11', site: 'decibell Limak', count: 2, needsReview: false, paidFromWork: false },
-            { id: 'o-5', date: '2-3/12', site: 'Concord & Artemis (double shift)', count: 2, needsReview: false, paidFromWork: false },
-          ],
+          commissionRate: 0,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
         },
         {
           id: 'w-yazan',
@@ -1080,17 +1054,11 @@
           username: 'yazan',
           password: 'yazan123',
           commission: false,
-          outOfPocketRShifts: 1,
-          shifts: [
-            { id: 'y-1', date: '19/11', site: '3 container in concord', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'y-2', date: '23/11', site: 'concord', count: 3, needsReview: false, paidFromWork: false },
-            { id: 'y-3', date: '24/11', site: 'concord', count: 2, needsReview: false, paidFromWork: false },
-            { id: 'y-4', date: '26/11', site: 'concord container', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'y-5', date: '27/11', site: 'momentum', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'y-6', date: '29/11', site: 'decibell Limak', count: 2, needsReview: false, paidFromWork: false },
-            { id: 'y-7', date: '30/11', site: 'limak containers (evening)', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'y-8', date: '2-3/12', site: 'Concord & Artemis (double shift)', count: 2, needsReview: false, paidFromWork: false },
-          ],
+          commissionRate: 0,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
         },
         {
           id: 'w-kenny',
@@ -1098,130 +1066,122 @@
           username: 'kenny',
           password: 'kenny123',
           commission: true,
+          commissionRate: 300,
+          notes: '',
+          paymentDates: [],
           outOfPocketRShifts: 0,
-          shifts: [
-            { id: 'k-1', date: '23/11', site: 'concord', count: 2, needsReview: false, paidFromWork: false },
-            { id: 'k-2', date: '26/11', site: 'concord container', count: 1, needsReview: false, paidFromWork: false },
-            { id: 'k-3', date: '30/11', site: 'limak containers (evening)', count: 1, needsReview: false, paidFromWork: false },
-          ],
+          shifts: [],
         },
-          {
-            id: 'w-mohammed',
-            name: 'Mohammed',
-            username: 'mohammed',
-            password: 'mohammed123',
-            commission: false,
-            outOfPocketRShifts: 0,
-            shifts: [
-              { id: 'mo-1', date: '18/11', site: 'bayram', count: 1.5, needsReview: false, paidFromWork: false },
-              { id: 'mo-2', date: '19/11', site: '3 container in concord', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'mo-3', date: '21/11', site: 'concord', count: 1, needsReview: true, paidFromWork: false },
-              { id: 'mo-4', date: '23/11', site: 'concord', count: 3, needsReview: false, paidFromWork: false },
-              { id: 'mo-5', date: '24/11', site: 'concord (morning)', count: 0.5, needsReview: false, paidFromWork: false },
-            ],
-          },
-          {
-            id: 'w-zuhair',
-            name: 'zuhair',
-            username: 'zuhair',
-            password: 'zuhair123',
-            commission: false,
-            outOfPocketRShifts: 0,
-            shifts: [
-              { id: 'z-1', date: '18/11', site: 'concord / bayram', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'z-2', date: '19/11', site: '3 container in concord', count: 1, needsReview: false, paidFromWork: false },
-            ],
-          },
-          {
-            id: 'w-emanuel',
-            name: 'Emanuel',
-            username: 'emanuel',
-            password: 'emanuel123',
-            commission: false,
-            outOfPocketRShifts: 1,
-            shifts: [
-              { id: 'e-1', date: '19/11', site: '3 container in concord', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'e-2', date: '21/11', site: 'concord', count: 2, needsReview: true, paidFromWork: false },
-              { id: 'e-3', date: '30/11', site: 'limak containers (evening)', count: 1, needsReview: false, paidFromWork: false },
-            ],
-          },
-          {
-            id: 'w-ahmad',
-            name: 'Ahmad',
-            username: 'ahmad',
-            password: 'ahmad123',
-            commission: false,
-            outOfPocketRShifts: 0,
-            shifts: [
-              { id: 'a-1', date: '16/11', site: 'bayram place', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'a-2', date: '23/11', site: 'concord', count: 2, needsReview: false, paidFromWork: false },
-            ],
-          },
-          {
-            id: 'w-darcy',
-            name: 'Darcy',
-            username: 'darcy',
-            password: 'darcy123',
-            commission: true,
-            outOfPocketRShifts: 0,
-            shifts: [
-              { id: 'da-1', date: '23/11', site: 'concord (1 night shift 10pm)', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'da-2', date: '24/11', site: 'morning shift', count: 0.5, needsReview: false, paidFromWork: false },
-            ],
-          },
-          {
-            id: 'w-hope',
-            name: 'Hope',
-            username: 'hope',
-            password: 'hope123',
-            commission: true,
-            outOfPocketRShifts: 0,
-            shifts: [
-              { id: 'h-1', date: '23/11', site: 'concord (1 night shift 10pm)', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'h-2', date: '24/11', site: 'concord', count: 2, needsReview: false, paidFromWork: false },
-              { id: 'h-3', date: '2-3/12', site: 'Concord & Artemis (double shift)', count: 2, needsReview: false, paidFromWork: false },
-            ],
-          },
-          {
-            id: 'w-darly',
-            name: 'Darly',
-            username: 'darly',
-            password: 'darly123',
-            commission: true,
-            outOfPocketRShifts: 0,
-            shifts: [
-              { id: 'dl-1', date: '23/11', site: 'concord (1 night shift 10pm)', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'dl-2', date: '23-24', site: 'concord', count: 2, needsReview: false, paidFromWork: false },
-            ],
-          },
-          {
-            id: 'w-djibril',
-            name: 'Djibril junior',
-            username: 'djibril',
-            password: 'djibril123',
-            commission: true,
-            outOfPocketRShifts: 0,
-            shifts: [
-              { id: 'dj-1', date: '23/11', site: 'concord (1 night shift 10pm)', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'dj-2', date: '23-24', site: 'concord', count: 2, needsReview: false, paidFromWork: false },
-              { id: 'dj-3', date: '2-3/12', site: 'Concord & Artemis (double shift)', count: 2, needsReview: false, paidFromWork: false },
-            ],
-          },
-          {
-            id: 'w-aws',
-            name: 'Aws',
-            username: 'aws',
-            password: 'aws123',
-            commission: false,
-            outOfPocketRShifts: 1,
-            shifts: [
-              { id: 'aw-1', date: '26/11', site: 'concord container', count: 1, needsReview: false, paidFromWork: false },
-              { id: 'aw-2', date: '29/11', site: 'decibell Limak', count: 2, needsReview: false, paidFromWork: false },
-              { id: 'aw-3', date: '2-3/12', site: 'Concord & Artemis (double shift)', count: 2, needsReview: false, paidFromWork: false },
-            ],
-          },
-        ],
-      };
+        {
+          id: 'w-mohammed',
+          name: 'Mohammed',
+          username: 'mohammed',
+          password: 'mohammed123',
+          commission: false,
+          commissionRate: 0,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+        {
+          id: 'w-zuhair',
+          name: 'zuhair',
+          username: 'zuhair',
+          password: 'zuhair123',
+          commission: false,
+          commissionRate: 0,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+        {
+          id: 'w-emanuel',
+          name: 'Emanuel',
+          username: 'emanuel',
+          password: 'emanuel123',
+          commission: false,
+          commissionRate: 0,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+        {
+          id: 'w-ahmad',
+          name: 'Ahmad',
+          username: 'ahmad',
+          password: 'ahmad123',
+          commission: false,
+          commissionRate: 0,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+        {
+          id: 'w-darcy',
+          name: 'Darcy',
+          username: 'darcy',
+          password: 'darcy123',
+          commission: true,
+          commissionRate: 300,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+        {
+          id: 'w-hope',
+          name: 'Hope',
+          username: 'hope',
+          password: 'hope123',
+          commission: true,
+          commissionRate: 300,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+        {
+          id: 'w-darly',
+          name: 'Darly',
+          username: 'darly',
+          password: 'darly123',
+          commission: true,
+          commissionRate: 300,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+        {
+          id: 'w-djibril',
+          name: 'Djibril junior',
+          username: 'djibril',
+          password: 'djibril123',
+          commission: true,
+          commissionRate: 300,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+        {
+          id: 'w-aws',
+          name: 'Aws',
+          username: 'aws',
+          password: 'aws123',
+          commission: false,
+          commissionRate: 0,
+          notes: '',
+          paymentDates: [],
+          outOfPocketRShifts: 0,
+          shifts: [],
+        },
+      ],
+    };
 
       const FX_CURRENCIES = [
         { code: 'USD', symbol: '$', name: 'US Dollar', flag: '🇺🇸' },
@@ -1324,6 +1284,7 @@
         if (!cloudStateRef) return false;
         try {
           const payload = JSON.parse(JSON.stringify(customState));
+          payload._initialized = true;
           lastSyncedSignature = JSON.stringify(payload);
           await set(cloudStateRef, payload);
           cloudStatus = 'live';
@@ -1471,6 +1432,7 @@
         const base = cloneDefaultState();
         if (!raw || typeof raw !== 'object') return base;
 
+        base._initialized = true;
         if (raw.settings && typeof raw.settings === 'object') {
           base.settings.shiftRate = Number(raw.settings.shiftRate) || base.settings.shiftRate;
           base.settings.commissionRate = Number(raw.settings.commissionRate) >= 0 ? Number(raw.settings.commissionRate) : base.settings.commissionRate;
@@ -1482,18 +1444,16 @@
         if (raw.fx && typeof raw.fx === 'object') {
           base.fx = { ...base.fx, ...raw.fx };
         }
-        if ('rammahShifts' in raw) {
-          base.rammahShifts = toArraySafe(raw.rammahShifts).map((s, idx) => ({
-            id: String(s.id || `r-norm-${idx}`),
-            date: String(s.date || '—'),
-            site: String(s.site || ''),
-            count: Number(s.count) || 0,
-            spentFlag: Boolean(s.spentFlag),
-            paidFromWork: Boolean(s.paidFromWork),
-            archived: Boolean(s.archived),
-            needsReview: Boolean(s.needsReview),
-          }));
-        }
+        base.rammahShifts = toArraySafe(raw.rammahShifts).map((s, idx) => ({
+          id: String(s.id || `r-norm-${idx}`),
+          date: String(s.date || '—'),
+          site: String(s.site || ''),
+          count: Number(s.count) || 0,
+          spentFlag: Boolean(s.spentFlag),
+          paidFromWork: Boolean(s.paidFromWork),
+          archived: Boolean(s.archived),
+          needsReview: Boolean(s.needsReview),
+        }));
         if ('workers' in raw) {
           base.workers = toArraySafe(raw.workers).map((w, idx) => {
             const safeName = String(w.name || `Worker ${idx + 1}`);
