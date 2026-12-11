@@ -1472,41 +1472,39 @@
           archived: Boolean(s.archived),
           needsReview: Boolean(s.needsReview),
         }));
-        if ('workers' in raw) {
-          base.workers = toArraySafe(raw.workers).map((w, idx) => {
-            const safeName = String(w.name || `Worker ${idx + 1}`);
-            const fallbackUser = safeName.toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, '') || `worker${idx + 1}`;
-            const safeUser = String(w.username || fallbackUser).toLowerCase();
-            const isComm = Boolean(w.commission);
-            const rawCustomComm = w.commissionRate !== undefined && w.commissionRate !== null && w.commissionRate !== ''
-              ? Number(w.commissionRate)
-              : (isComm ? base.settings.commissionRate : 0);
-            return {
-              id: String(w.id || `w-norm-${idx}`),
-              name: safeName,
-              username: safeUser,
-              password: String(w.password || `${safeUser}123`),
-              commission: isComm,
-              commissionRate: isComm ? Math.max(0, rawCustomComm) : 0,
-              notes: String(w.notes || ''),
-              paymentDates: toArraySafe(w.paymentDates).map((p, pIdx) => ({
-                id: String(p.id || `pay-${idx}-${pIdx}`),
-                date: String(p.date || ''),
-                amountNote: String(p.amountNote || ''),
-                note: String(p.note || ''),
-              })),
-              outOfPocketRShifts: Math.max(0, Number(w.outOfPocketRShifts) || 0),
-              shifts: toArraySafe(w.shifts).map((s, sIdx) => ({
-                id: String(s.id || `s-norm-${idx}-${sIdx}`),
-                date: String(s.date || '—'),
-                site: String(s.site || ''),
-                count: Number(s.count) || 0,
-                needsReview: Boolean(s.needsReview),
-                paidFromWork: Boolean(s.paidFromWork),
-              })),
-            };
-          });
-        }
+        base.workers = toArraySafe(raw.workers).map((w, idx) => {
+          const safeName = String(w.name || `Worker ${idx + 1}`);
+          const fallbackUser = safeName.toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, '') || `worker${idx + 1}`;
+          const safeUser = String(w.username || fallbackUser).toLowerCase();
+          const isComm = Boolean(w.commission);
+          const rawCustomComm = w.commissionRate !== undefined && w.commissionRate !== null && w.commissionRate !== ''
+            ? Number(w.commissionRate)
+            : (isComm ? base.settings.commissionRate : 0);
+          return {
+            id: String(w.id || `w-norm-${idx}`),
+            name: safeName,
+            username: safeUser,
+            password: String(w.password || `${safeUser}123`),
+            commission: isComm,
+            commissionRate: isComm ? Math.max(0, rawCustomComm) : 0,
+            notes: String(w.notes || ''),
+            paymentDates: toArraySafe(w.paymentDates).map((p, pIdx) => ({
+              id: String(p.id || `pay-${idx}-${pIdx}`),
+              date: String(p.date || ''),
+              amountNote: String(p.amountNote || ''),
+              note: String(p.note || ''),
+            })),
+            outOfPocketRShifts: Math.max(0, Number(w.outOfPocketRShifts) || 0),
+            shifts: toArraySafe(w.shifts).map((s, sIdx) => ({
+              id: String(s.id || `s-norm-${idx}-${sIdx}`),
+              date: String(s.date || '—'),
+              site: String(s.site || ''),
+              count: Number(s.count) || 0,
+              needsReview: Boolean(s.needsReview),
+              paidFromWork: Boolean(s.paidFromWork),
+            })),
+          };
+        });
         return base;
       }
 
