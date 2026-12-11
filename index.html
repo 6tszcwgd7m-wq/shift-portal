@@ -1024,164 +1024,7 @@
         amount: 52650,
       },
       rammahShifts: [],
-      workers: [
-        {
-          id: 'w-mayar',
-          name: 'Mayar',
-          username: 'mayar',
-          password: 'mayar123',
-          commission: false,
-          commissionRate: 0,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-omar',
-          name: 'Omar',
-          username: 'omar',
-          password: 'omar123',
-          commission: false,
-          commissionRate: 0,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-yazan',
-          name: 'Yazan',
-          username: 'yazan',
-          password: 'yazan123',
-          commission: false,
-          commissionRate: 0,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-kenny',
-          name: 'Kenny',
-          username: 'kenny',
-          password: 'kenny123',
-          commission: true,
-          commissionRate: 300,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-mohammed',
-          name: 'Mohammed',
-          username: 'mohammed',
-          password: 'mohammed123',
-          commission: false,
-          commissionRate: 0,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-zuhair',
-          name: 'zuhair',
-          username: 'zuhair',
-          password: 'zuhair123',
-          commission: false,
-          commissionRate: 0,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-emanuel',
-          name: 'Emanuel',
-          username: 'emanuel',
-          password: 'emanuel123',
-          commission: false,
-          commissionRate: 0,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-ahmad',
-          name: 'Ahmad',
-          username: 'ahmad',
-          password: 'ahmad123',
-          commission: false,
-          commissionRate: 0,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-darcy',
-          name: 'Darcy',
-          username: 'darcy',
-          password: 'darcy123',
-          commission: true,
-          commissionRate: 300,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-hope',
-          name: 'Hope',
-          username: 'hope',
-          password: 'hope123',
-          commission: true,
-          commissionRate: 300,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-darly',
-          name: 'Darly',
-          username: 'darly',
-          password: 'darly123',
-          commission: true,
-          commissionRate: 300,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-djibril',
-          name: 'Djibril junior',
-          username: 'djibril',
-          password: 'djibril123',
-          commission: true,
-          commissionRate: 300,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-        {
-          id: 'w-aws',
-          name: 'Aws',
-          username: 'aws',
-          password: 'aws123',
-          commission: false,
-          commissionRate: 0,
-          notes: '',
-          paymentDates: [],
-          outOfPocketRShifts: 0,
-          shifts: [],
-        },
-      ],
+      workers: [],
     };
 
       const FX_CURRENCIES = [
@@ -1285,9 +1128,10 @@
         if (!cloudStateRef) return false;
         try {
           const payload = JSON.parse(JSON.stringify(customState));
-          payload._initialized = true;
-          payload.lastUpdated = Number(payload.lastUpdated) || Date.now();
-          lastSyncedSignature = JSON.stringify(payload);
+        payload._initialized = true;
+        payload._emptyWorkers = !Array.isArray(payload.workers) || payload.workers.length === 0;
+        payload.lastUpdated = Number(payload.lastUpdated) || Date.now();
+        lastSyncedSignature = JSON.stringify(payload);
           await set(cloudStateRef, payload);
           cloudStatus = 'live';
           cloudStatusDetail = 'Synced with Firebase Realtime Database';
@@ -1472,7 +1316,7 @@
           archived: Boolean(s.archived),
           needsReview: Boolean(s.needsReview),
         }));
-        base.workers = toArraySafe(raw.workers).map((w, idx) => {
+        base.workers = raw._emptyWorkers ? [] : toArraySafe(raw.workers).map((w, idx) => {
           const safeName = String(w.name || `Worker ${idx + 1}`);
           const fallbackUser = safeName.toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, '') || `worker${idx + 1}`;
           const safeUser = String(w.username || fallbackUser).toLowerCase();
@@ -2474,67 +2318,8 @@
                       <button type="button" data-worker-id="${escapeHtml(w.id)}" class="worker-edit-btn px-2 py-1.5 rounded-lg bg-void-800 hover:bg-void-700 border border-void-600 text-zinc-300 text-[11px] font-semibold cursor-pointer">
                         Edit
                       </button>
-                    </div>
-                  </div>
-
-                  <!-- Per-Worker Custom Commission Rate Control -->
-                  <div class="px-4 py-2 bg-void-900/60 border-b border-void-800/80 flex items-center justify-between gap-2 flex-wrap">
-                    <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        data-worker-id="${escapeHtml(w.id)}"
-                        class="worker-inline-comm-cb accent-ember-500 rounded w-4 h-4"
-                        ${w.commission ? 'checked' : ''}
-                      />
-                      <span class="font-semibold ${w.commission ? 'text-ember-400' : 'text-zinc-400'}">❇️ Commission Deduction</span>
-                    </label>
-                    ${
-                      w.commission
-                        ? `
-                          <div class="flex items-center gap-1.5">
-                            <input
-                              type="number"
-                              step="10"
-                              min="0"
-                              data-worker-id="${escapeHtml(w.id)}"
-                              value="${w.workerCommDeduction}"
-                              aria-label="Commission deduction for ${escapeHtml(w.name)}"
-                              class="worker-inline-comm-rate-input w-20 px-2 py-1 rounded-lg bg-void-950 border border-ember-500/50 focus:border-ember-500 text-right font-mono text-xs font-bold text-ember-300 focus:outline-none"
-                            />
-                            <span class="text-[11px] font-mono text-zinc-400">TL/sh (Net: <strong class="text-white">${fmtTL(w.effectiveWorkerRate)}</strong>)</span>
-                          </div>
-                        `
-                        : `<span class="text-[11px] font-mono text-zinc-500">None (Full ${fmtTL(m.rate)}/sh)</span>`
-                    }
-                  </div>
-
-                  <!-- Worker Notes / Comments & Payment Dates Strip -->
-                  <div class="px-4 py-2.5 bg-void-950/60 border-b border-void-800/80 space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">Note:</span>
-                      <input
-                        type="text"
-                        data-worker-id="${escapeHtml(w.id)}"
-                        value="${escapeHtml(w.notes || '')}"
-                        placeholder="Add important info or comment for ${escapeHtml(w.name)}..."
-                        class="worker-inline-note-input w-full px-2.5 py-1 rounded-lg bg-void-900 border border-void-700/80 focus:border-ember-500 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none"
-                      />
-                    </div>
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Paid Dates:</span>
-                        ${
-                          w.paymentDates && w.paymentDates.length > 0
-                            ? w.paymentDates
-                                .map(
-                                  p => `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] font-bold text-emerald-300" title="${escapeHtml(p.amountNote || '')} ${escapeHtml(p.note || '')}">${escapeHtml(p.date)}${p.amountNote ? ` (${escapeHtml(p.amountNote)})` : ''}</span>`
-                                )
-                                .join('')
-                            : '<span class="text-[11px] text-zinc-500">None recorded</span>'
-                        }
-                      </div>
-                      <button type="button" data-worker-id="${escapeHtml(w.id)}" class="worker-paydates-btn text-[11px] font-bold text-emerald-400 hover:underline cursor-pointer">
-                        + Log Date
+                      <button type="button" data-worker-id="${escapeHtml(w.id)}" class="worker-quick-remove-btn px-2 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/60 text-rose-300 text-[11px] font-bold cursor-pointer" title="Remove worker">
+                        Remove
                       </button>
                     </div>
                   </div>
@@ -3846,6 +3631,18 @@
             const editWorkerBtn = e.target.closest('.worker-edit-btn');
             if (editWorkerBtn) {
               openWorkerModal(editWorkerBtn.getAttribute('data-worker-id'));
+              return;
+            }
+
+            const quickRemoveBtn = e.target.closest('.worker-quick-remove-btn');
+            if (quickRemoveBtn) {
+              const wId = quickRemoveBtn.getAttribute('data-worker-id');
+              const target = state.workers.find(x => x.id === wId);
+              if (target) {
+                state.workers = state.workers.filter(x => x.id !== wId);
+                persistState(true);
+                showToast(`Removed ${target.name} (${state.workers.length} workers left)`);
+              }
               return;
             }
 
