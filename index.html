@@ -1009,6 +1009,7 @@
 
     const DEFAULT_STATE = {
       _initialized: true,
+      lastUpdated: 0,
       settings: {
         shiftRate: 1800,
         commissionRate: 300,
@@ -1285,6 +1286,7 @@
         try {
           const payload = JSON.parse(JSON.stringify(customState));
           payload._initialized = true;
+          payload.lastUpdated = Number(payload.lastUpdated) || Date.now();
           lastSyncedSignature = JSON.stringify(payload);
           await set(cloudStateRef, payload);
           cloudStatus = 'live';
@@ -1343,21 +1345,29 @@
           cloudDb = getDatabase(app);
           cloudStateRef = ref(cloudDb, CLOUD_DB_PATH);
 
-          // Initial check: seed cloud database if empty, otherwise hydrate local state from cloud
+          // Initial check: compare timestamps so newer local edits/deletions are never overwritten by stale cloud data
           const snapshot = await get(cloudStateRef);
           if (!snapshot.exists() || !snapshot.val()) {
             await pushStateToCloud(state, true);
             if (isManualTest) showToast('Connected & seeded Cloud Database with your Shift Portal data');
           } else {
             const remoteNormalized = normalizeState(snapshot.val());
-            const remoteSig = JSON.stringify(remoteNormalized);
-            lastSyncedSignature = remoteSig;
-            isApplyingRemoteUpdate = true;
-            state = remoteNormalized;
-            localStorage.setItem(STORAGE_KEY, remoteSig);
-            isApplyingRemoteUpdate = false;
-            renderActiveView();
-            if (isManualTest) showToast('Connected & synced latest data from Cloud Database');
+            const localTs = Number(state.lastUpdated) || 0;
+            const remoteTs = Number(remoteNormalized.lastUpdated) || 0;
+
+            if (localTs > remoteTs) {
+              await pushStateToCloud(state, true);
+              if (isManualTest) showToast('Connected & synced your newer local changes to Cloud');
+            } else {
+              const remoteSig = JSON.stringify(remoteNormalized);
+              lastSyncedSignature = remoteSig;
+              isApplyingRemoteUpdate = true;
+              state = remoteNormalized;
+              localStorage.setItem(STORAGE_KEY, remoteSig);
+              isApplyingRemoteUpdate = false;
+              renderActiveView();
+              if (isManualTest) showToast('Connected & synced latest data from Cloud Database');
+            }
           }
 
           // Subscribe to real-time updates across all phones (< 1 second sync)
@@ -1370,6 +1380,10 @@
 
               if (!snap.exists() || !snap.val()) return;
               const incoming = normalizeState(snap.val());
+              const incomingTs = Number(incoming.lastUpdated) || 0;
+              const currentTs = Number(state.lastUpdated) || 0;
+              if (incomingTs < currentTs) return;
+
               const incomingSig = JSON.stringify(incoming);
               if (incomingSig === lastSyncedSignature) return;
 
@@ -1405,6 +1419,9 @@
         }
       }
       function persistState(shouldRender = true) {
+        if (!isApplyingRemoteUpdate) {
+          state.lastUpdated = Date.now();
+        }
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
@@ -1433,6 +1450,7 @@
         if (!raw || typeof raw !== 'object') return base;
 
         base._initialized = true;
+        base.lastUpdated = Number(raw.lastUpdated) || 0;
         if (raw.settings && typeof raw.settings === 'object') {
           base.settings.shiftRate = Number(raw.settings.shiftRate) || base.settings.shiftRate;
           base.settings.commissionRate = Number(raw.settings.commissionRate) >= 0 ? Number(raw.settings.commissionRate) : base.settings.commissionRate;
@@ -3447,11 +3465,27 @@
         document.getElementById('setting-admin-username').value = state.adminAuth.username;
         document.getElementById('setting-admin-password').value = state.adminAuth.password;
         document.getElementById('reset-confirm-box').innerHTML = `
-          <button type="button" id="reset-data-trigger-btn" class="w-full py-2.5 px-4 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/60 text-rose-300 text-xs font-bold cursor-pointer">
-            Reset Everything to Original Pre-Logged Data
-          </button>
+          <div class="space-y-2">
+            <button type="button" id="clear-all-shifts-trigger-btn" class="w-full py-2.5 px-4 rounded-xl bg-amber-950/50 hover:bg-amber-900/60 border border-amber-700/60 text-amber-300 text-xs font-bold cursor-pointer">
+              Clear All Logged Shifts (Keep Workers &amp; Passwords)
+            </button>
+            <button type="button" id="reset-data-trigger-btn" class="w-full py-2.5 px-4 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/60 text-rose-300 text-xs font-bold cursor-pointer">
+              Reset Everything to Clean Defaults
+            </button>
+          </div>
         `;
         openModalById('modal-settings');
+      }
+
+      function executeClearAllShifts() {
+        state.rammahShifts = [];
+        state.workers.forEach(w => {
+          w.shifts = [];
+          w.outOfPocketRShifts = 0;
+        });
+        closeModalById('modal-settings');
+        persistState(true);
+        showToast('Cleared all shifts from local & Cloud');
       }
 
       function handleSettingsSubmit(event) {
@@ -4102,7 +4136,9 @@
         const settingsModal = document.getElementById('modal-settings');
         if (settingsModal) {
           settingsModal.addEventListener('click', e => {
-            if (e.target.closest('#reset-data-trigger-btn')) {
+            if (e.target.closest('#clear-all-shifts-trigger-btn')) {
+              executeClearAllShifts();
+            } else if (e.target.closest('#reset-data-trigger-btn')) {
               showResetConfirmation();
             } else if (e.target.closest('#confirm-reset-yes-btn')) {
               executeFullReset();
