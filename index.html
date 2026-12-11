@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -306,6 +309,14 @@
             class="min-h-[42px] px-3 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 border border-void-600 text-zinc-200 font-semibold text-xs sm:text-sm flex items-center justify-center transition cursor-pointer"
           >
             Summary
+          </button>
+
+          <button
+            type="button"
+            id="open-date-report-btn"
+            class="min-h-[42px] px-3 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 border border-ember-500/40 text-ember-300 font-semibold text-xs sm:text-sm flex items-center justify-center transition cursor-pointer"
+          >
+            Date Report
           </button>
 
           <button
@@ -641,7 +652,7 @@
         <button type="button" data-close-modal="modal-worker" class="text-zinc-400 hover:text-white px-2 py-1 rounded-lg cursor-pointer">✕</button>
       </div>
 
-      <form id="form-worker" class="p-5 space-y-4">
+      <form id="form-worker" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="worker-edit-id" />
 
         <div>
@@ -651,34 +662,57 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="worker-username-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Portal Username</label>
-            <input id="worker-username-input" type="text" required placeholder="e.g. tariq" class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-white focus:outline-none focus:border-ember-500" />
+            <label for="worker-username-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Login Username</label>
+            <input id="worker-username-input" type="text" autocapitalize="none" placeholder="e.g. tariq" class="w-full px-3 py-2.5 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-white focus:outline-none focus:border-ember-500" />
           </div>
           <div>
-            <label for="worker-password-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Portal Password</label>
-            <input id="worker-password-input" type="text" required placeholder="e.g. tariq123" class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-ember-300 focus:outline-none focus:border-ember-500" />
+            <label for="worker-password-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Login Password</label>
+            <input id="worker-password-input" type="text" placeholder="e.g. tariq123" class="w-full px-3 py-2.5 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-ember-300 focus:outline-none focus:border-ember-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="worker-rpaid-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">(R) Paid Shifts ✅</label>
-            <input id="worker-rpaid-input" type="number" step="0.5" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-emerald-400 focus:outline-none focus:border-ember-500" />
+            <label for="worker-rpaid-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">(R) Paid Shifts</label>
+            <input id="worker-rpaid-input" type="number" step="0.5" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-white focus:outline-none focus:border-ember-500" />
           </div>
           <div>
             <label for="worker-initial-shifts-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Initial Shifts</label>
-            <input id="worker-initial-shifts-input" type="number" step="0.5" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-white focus:outline-none focus:border-ember-500" />
+            <input id="worker-initial-shifts-input" type="number" step="0.5" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-white focus:outline-none focus:border-ember-500" />
           </div>
         </div>
 
-        <div class="p-3 rounded-xl bg-void-900 border border-void-700">
+        <div class="p-3 rounded-xl bg-void-900 border border-void-700 space-y-3">
           <label class="flex items-start gap-2.5 text-xs text-zinc-200 cursor-pointer">
             <input id="worker-commission-checkbox" type="checkbox" class="accent-ember-500 rounded w-4 h-4 mt-0.5" />
             <span>
-              <strong class="text-ember-400">❇️ Commission Worker (300 TL deducted)</strong><br />
-              <span class="text-zinc-400">Deducts 300 TL from 1,800 TL → worker shift is registered at 1,500 TL and +300 TL goes to Rammah.</span>
+              <strong class="text-ember-400">❇️ Commission Worker (Custom deduction per shift)</strong><br />
+              <span class="text-zinc-400">Deducts this worker's custom commission rate from the base shift rate and credits it to Rammah.</span>
             </span>
           </label>
+          <div id="worker-custom-commission-wrapper" class="hidden pt-2 border-t border-void-800">
+            <label for="worker-commission-amount-input" class="block text-[11px] font-bold uppercase tracking-wider text-ember-400 mb-1">
+              Commission Deduction per Shift (TL)
+            </label>
+            <input
+              id="worker-commission-amount-input"
+              type="number"
+              step="10"
+              min="0"
+              placeholder="e.g. 300"
+              class="w-full px-3 py-2 rounded-lg bg-void-950 border border-void-700 text-sm font-mono text-ember-300 focus:outline-none focus:border-ember-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="worker-notes-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Important Notes / Comments</label>
+          <textarea
+            id="worker-notes-input"
+            rows="2"
+            placeholder="Add any important info or comments for this worker..."
+            class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-ember-500"
+          ></textarea>
         </div>
 
         <div class="pt-2 flex items-center justify-between">
@@ -695,50 +729,57 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: ADMIN-ONLY WORKER PASSWORDS & CREDENTIALS MANAGER            -->
+  <!-- MODAL 4: WORKER PASSWORDS & ADMIN CREDENTIALS                         -->
   <!-- ===================================================================== -->
   <div id="modal-worker-logins" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="bg-void-850 border border-void-600 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-void-700 flex items-center justify-between bg-void-900">
         <div>
-          <div class="flex items-center gap-2">
-            <h3 class="font-bold text-white text-base">Shift Portal — Worker Passwords &amp; Logins</h3>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-ember-500/15 text-ember-400 border border-ember-500/40">Admin Only</span>
-          </div>
-          <p class="text-xs text-zinc-400">Only Admin can create or update worker login passwords. Workers can only view their own statement.</p>
+          <h3 class="font-bold text-white text-base">Worker Passwords &amp; Logins</h3>
+          <p class="text-xs text-zinc-400">Manage individual usernames &amp; passwords synced across all phones</p>
         </div>
         <button type="button" data-close-modal="modal-worker-logins" class="text-zinc-400 hover:text-white px-2 py-1 rounded-lg cursor-pointer">✕</button>
       </div>
 
-      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-        <div class="p-4 rounded-xl bg-gradient-to-r from-ember-950/60 to-void-900 border border-ember-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider text-ember-400">Admin Account (Rammah)</div>
-            <div class="text-[11px] text-zinc-400">Full edit, payroll &amp; password control</div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="modal-admin-username-input" type="text" placeholder="Admin username" class="w-28 px-2.5 py-1.5 rounded-lg bg-void-950 border border-void-700 focus:border-ember-500 font-mono text-xs text-white focus:outline-none" />
-            <input id="modal-admin-password-input" type="text" placeholder="Admin password" class="w-32 px-2.5 py-1.5 rounded-lg bg-void-950 border border-void-700 focus:border-ember-500 font-mono text-xs text-ember-300 focus:outline-none" />
-            <button type="button" id="save-admin-login-btn" class="px-3 py-1.5 rounded-lg bg-ember-500 hover:bg-ember-400 text-black font-bold text-xs cursor-pointer">
-              Save Admin
+      <div class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Admin Credentials Box -->
+        <div class="p-4 rounded-xl bg-ember-950/35 border border-ember-500/40 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-ember-400">Admin Credentials (Rammah)</span>
+            <button type="button" id="save-admin-creds-btn" class="px-3 py-1.5 rounded-lg bg-ember-500 hover:bg-ember-400 text-black font-bold text-xs cursor-pointer">
+              Save Admin Login
             </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="modal-admin-username-input" class="block text-[11px] font-bold text-zinc-300 mb-1">Admin Username</label>
+              <input id="modal-admin-username-input" type="text" class="w-full px-3 py-2 rounded-lg bg-void-950 border border-void-700 font-mono text-xs text-white focus:outline-none focus:border-ember-500" />
+            </div>
+            <div>
+              <label for="modal-admin-password-input" class="block text-[11px] font-bold text-zinc-300 mb-1">Admin Password</label>
+              <input id="modal-admin-password-input" type="text" class="w-full px-3 py-2 rounded-lg bg-void-950 border border-void-700 font-mono text-xs text-ember-300 focus:outline-none focus:border-ember-500" />
+            </div>
           </div>
         </div>
 
-        <div id="worker-logins-list" class="space-y-2.5"></div>
+        <!-- Worker Credentials List -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Workers Roster Logins</div>
+          <div id="worker-logins-list" class="space-y-2.5"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5: SUMMARY EXPORT & BACKUP                                      -->
+  <!-- MODAL 5: SUMMARY EXPORT & JSON BACKUP                                 -->
   <!-- ===================================================================== -->
   <div id="modal-summary" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="bg-void-850 border border-void-600 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-void-700 flex items-center justify-between bg-void-900">
         <div>
-          <h3 class="font-bold text-white text-base">Shift Portal Summary &amp; Backup</h3>
-          <p class="text-xs text-zinc-400">Copy formatted text or download/restore a JSON backup</p>
+          <h3 class="font-bold text-white text-base">Full Payroll Summary &amp; Backup</h3>
+          <p class="text-xs text-zinc-400">Copy complete summary or export/restore JSON data</p>
         </div>
         <button type="button" data-close-modal="modal-summary" class="text-zinc-400 hover:text-white px-2 py-1 rounded-lg cursor-pointer">✕</button>
       </div>
@@ -747,148 +788,194 @@
         <textarea id="summary-export-textarea" rows="12" readonly class="w-full p-3.5 rounded-xl bg-void-950 border border-void-700 font-mono text-xs text-zinc-200 focus:outline-none"></textarea>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap gap-2">
             <button type="button" id="download-backup-btn" class="px-3.5 py-2 rounded-xl bg-void-800 hover:bg-void-700 border border-void-600 text-xs font-semibold text-zinc-200 cursor-pointer">
-              Download JSON
+              Download JSON Backup
             </button>
             <label class="px-3.5 py-2 rounded-xl bg-void-800 hover:bg-void-700 border border-void-600 text-xs font-semibold text-zinc-200 cursor-pointer">
               Restore JSON
-              <input id="import-json-input" type="file" accept=".json" class="hidden" />
+              <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
             </label>
           </div>
-          <button type="button" id="copy-summary-btn" class="px-4 py-2.5 rounded-xl bg-ember-500 hover:bg-ember-400 text-black text-xs font-extrabold cursor-pointer">
-            Copy Summary Text
-          </button>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal="modal-summary" class="px-3.5 py-2 rounded-xl bg-void-800 text-xs text-zinc-300 cursor-pointer">Close</button>
+            <button type="button" id="copy-summary-btn" class="px-4 py-2 rounded-xl bg-ember-500 hover:bg-ember-400 text-black text-xs font-extrabold cursor-pointer">Copy Summary</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 6: RATES, ADMIN LOGIN & RESET                                   -->
+  <!-- MODAL 6: RATES & RESET SETTINGS                                       -->
   <!-- ===================================================================== -->
   <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="bg-void-850 border border-void-600 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-void-700 flex items-center justify-between bg-void-900">
-        <h3 class="font-bold text-white text-base">Rates, Admin Login &amp; Reset</h3>
+        <h3 class="font-bold text-white text-base">Rates &amp; System Settings</h3>
         <button type="button" data-close-modal="modal-settings" class="text-zinc-400 hover:text-white px-2 py-1 rounded-lg cursor-pointer">✕</button>
       </div>
 
       <form id="form-settings" class="p-5 space-y-4">
-        <div>
-          <label for="setting-shift-rate" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Base Shift Rate (TL)</label>
-          <input id="setting-shift-rate" type="number" step="50" min="100" required class="w-full px-3.5 py-2.5 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-white focus:outline-none focus:border-ember-500" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="setting-shift-rate" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Base Shift Rate (TL)</label>
+            <input id="setting-shift-rate" type="number" step="10" min="1" required class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 font-mono text-sm text-white focus:outline-none focus:border-ember-500" />
+          </div>
+          <div>
+            <label for="setting-commission-rate" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Default Comm. (TL)</label>
+            <input id="setting-commission-rate" type="number" step="10" min="0" required class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 font-mono text-sm text-ember-400 focus:outline-none focus:border-ember-500" />
+          </div>
         </div>
-        <div>
-          <label for="setting-commission-rate" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">❇️ Commission Deduction per Shift (TL)</label>
-          <input id="setting-commission-rate" type="number" step="10" min="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-ember-400 focus:outline-none focus:border-ember-500" />
-        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="setting-admin-username" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Admin Username</label>
-            <input id="setting-admin-username" type="text" required class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-white focus:outline-none focus:border-ember-500" />
+            <input id="setting-admin-username" type="text" required class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 font-mono text-sm text-white focus:outline-none focus:border-ember-500" />
           </div>
           <div>
             <label for="setting-admin-password" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Admin Password</label>
-            <input id="setting-admin-password" type="text" required class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-sm font-mono text-ember-300 focus:outline-none focus:border-ember-500" />
+            <input id="setting-admin-password" type="text" required class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 font-mono text-sm text-ember-300 focus:outline-none focus:border-ember-500" />
           </div>
         </div>
 
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" data-close-modal="modal-settings" class="px-3.5 py-2 rounded-xl bg-void-800 hover:bg-void-700 text-xs font-semibold text-zinc-300 cursor-pointer">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-ember-500 hover:bg-ember-400 text-black text-xs font-extrabold cursor-pointer">Save Settings</button>
-        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-ember-500 hover:bg-ember-400 text-black font-extrabold text-xs cursor-pointer">
+          Save Rates &amp; Admin Settings
+        </button>
 
-        <div id="reset-confirm-box" class="pt-3 border-t border-void-700">
-          <button type="button" id="reset-data-trigger-btn" class="w-full py-2.5 px-4 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/60 text-rose-300 text-xs font-bold cursor-pointer">
-            Reset Everything to Original Pre-Logged Data
-          </button>
-        </div>
+        <div id="reset-confirm-box" class="pt-3 border-t border-void-700"></div>
       </form>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 7: CLOUD DATABASE SYNC SETUP (FIREBASE REALTIME DATABASE)       -->
+  <!-- MODAL 7: CLOUD DATABASE SYNC SETUP                                    -->
   <!-- ===================================================================== -->
   <div id="modal-cloud-sync" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="bg-void-850 border border-void-600 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl">
+    <div class="bg-void-850 border border-void-600 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-void-700 flex items-center justify-between bg-void-900">
-        <div>
-          <div class="flex items-center gap-2">
-            <h3 class="font-bold text-white text-base">Cloud Database Sync Setup</h3>
-            <span id="cloud-modal-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">
-              Local Only
-            </span>
-          </div>
-          <p class="text-xs text-zinc-400">Sync shifts, balances &amp; worker passwords in real time across every phone</p>
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-white text-base">Cloud Database Sync</h3>
+          <span id="cloud-modal-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">Cloud Live</span>
         </div>
         <button type="button" data-close-modal="modal-cloud-sync" class="text-zinc-400 hover:text-white px-2 py-1 rounded-lg cursor-pointer">✕</button>
       </div>
 
-      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
-        <div class="p-3.5 rounded-xl bg-void-900 border border-void-700 space-y-1.5 text-xs text-zinc-300">
-          <div class="font-bold text-ember-400">Quick Free Setup (Firebase Realtime Database):</div>
-          <ol class="list-decimal list-inside space-y-1 text-zinc-400">
-            <li>Create a free project at <span class="text-white font-mono">console.firebase.google.com</span></li>
-            <li>Go to <strong class="text-zinc-200">Build → Realtime Database → Create Database</strong> (start in <strong class="text-emerald-400">Test Mode</strong>)</li>
-            <li>Copy your Database URL (<span class="font-mono text-ember-300">https://...firebaseio.com</span>) and paste it below</li>
-          </ol>
-        </div>
-
+      <div class="p-5 space-y-4">
         <div>
-          <label for="cloud-firebase-url-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
-            Firebase Realtime Database URL
-          </label>
+          <label for="cloud-firebase-url-input" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1">Firebase Realtime Database URL</label>
           <input
             id="cloud-firebase-url-input"
             type="url"
             placeholder="https://your-project-default-rtdb.firebaseio.com"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-void-900 border border-void-700 font-mono text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-ember-500"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-void-900 border border-void-700 font-mono text-xs text-white focus:outline-none focus:border-ember-500"
           />
         </div>
 
         <div id="cloud-sync-feedback" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold border"></div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="cloud-connect-btn"
-            class="px-4 py-2.5 rounded-xl bg-ember-500 hover:bg-ember-400 text-black font-extrabold text-xs cursor-pointer"
-          >
-            Test &amp; Connect Cloud Sync
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="cloud-connect-btn" class="px-3 py-2.5 rounded-xl bg-ember-500 hover:bg-ember-400 text-black font-extrabold text-xs cursor-pointer">
+            Test &amp; Connect
           </button>
-          <button
-            type="button"
-            id="cloud-push-btn"
-            class="px-3.5 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 border border-emerald-500/40 text-emerald-300 font-bold text-xs cursor-pointer"
-          >
-            Force Push Local Data to Cloud
+          <button type="button" id="cloud-push-btn" class="px-3 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 border border-emerald-500/40 text-emerald-300 font-bold text-xs cursor-pointer">
+            Force Push Cloud
           </button>
-          <button
-            type="button"
-            id="cloud-pull-btn"
-            class="px-3.5 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 border border-void-600 text-zinc-200 font-semibold text-xs cursor-pointer"
-          >
-            Pull Latest from Cloud
+          <button type="button" id="cloud-pull-btn" class="px-3 py-2.5 rounded-xl bg-void-800 hover:bg-void-700 border border-sky-500/40 text-sky-300 font-bold text-xs cursor-pointer">
+            Pull Latest Cloud
           </button>
         </div>
 
-        <div class="pt-3 border-t border-void-700 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-white">Auto-Connect All Workers on GitHub Pages</span>
-            <button
-              type="button"
-              id="copy-firebase-config-line-btn"
-              class="px-3 py-1 rounded-lg bg-ember-500/15 hover:bg-ember-500/25 border border-ember-500/40 text-ember-400 font-bold text-[11px] cursor-pointer"
-            >
-              Copy Ready-to-Paste Config Line
-            </button>
+        <div class="p-3 rounded-xl bg-void-950 border border-void-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-zinc-400">GitHub Auto-Connect Line</span>
+            <button type="button" id="copy-firebase-config-line-btn" class="text-[11px] font-bold text-ember-400 hover:underline cursor-pointer">Copy Line</button>
           </div>
-          <p class="text-[11px] text-zinc-400">
-            Paste this single line over <code class="text-zinc-200 font-mono">const DEFAULT_FIREBASE_URL = "";</code> near the top of <code class="text-zinc-200 font-mono">index.html</code> on GitHub so all 13 workers auto-connect immediately on any phone:
-          </p>
-          <pre id="cloud-config-line-preview" class="p-3 rounded-xl bg-void-950 border border-void-700 font-mono text-[11px] text-ember-300 overflow-x-auto select-all">const DEFAULT_FIREBASE_URL = "";</pre>
+          <code id="cloud-config-line-preview" class="block font-mono text-[11px] text-emerald-400 break-all"></code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 8: DATE-BASED SITE & WORKER SUMMARY REPORT                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-date-report" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-void-850 border border-void-600 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-void-700 flex items-center justify-between bg-void-900">
+        <div>
+          <h3 class="font-bold text-white text-base">Date &amp; Site Shift Summary</h3>
+          <p class="text-xs text-zinc-400">Select dates to generate Date, Location, Number of People &amp; Shifts per Worker</p>
+        </div>
+        <button type="button" data-close-modal="modal-date-report" class="text-zinc-400 hover:text-white px-2 py-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">Select Dates to Include</span>
+            <div class="flex items-center gap-2 text-xs">
+              <button type="button" id="date-report-select-all-btn" class="text-ember-400 hover:underline font-semibold cursor-pointer">Select All</button>
+              <span class="text-zinc-600">|</span>
+              <button type="button" id="date-report-clear-all-btn" class="text-zinc-400 hover:underline font-semibold cursor-pointer">Clear</button>
+            </div>
+          </div>
+          <div id="date-report-checkboxes" class="flex flex-wrap gap-2 p-3 rounded-xl bg-void-900 border border-void-700 max-h-36 overflow-y-auto"></div>
+        </div>
+
+        <div id="date-report-preview-cards" class="space-y-3"></div>
+
+        <div>
+          <label for="date-report-textarea" class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1">Formatted Text Summary</label>
+          <textarea id="date-report-textarea" rows="8" readonly class="w-full p-3.5 rounded-xl bg-void-950 border border-void-700 font-mono text-xs text-zinc-200 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-date-report" class="px-4 py-2 rounded-xl bg-void-800 hover:bg-void-700 text-xs font-semibold text-zinc-300 cursor-pointer">Close</button>
+          <button type="button" id="copy-date-report-btn" class="px-4 py-2.5 rounded-xl bg-ember-500 hover:bg-ember-400 text-black text-xs font-extrabold cursor-pointer">Copy Date Summary</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 9: WAGE PAYMENT DATE LOGS MANAGER                               -->
+  <!-- ===================================================================== -->
+  <div id="modal-payment-dates" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-void-850 border border-void-600 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-void-700 flex items-center justify-between bg-void-900">
+        <div>
+          <h3 class="font-bold text-white text-base">Wage Payment Dates</h3>
+          <p id="payment-dates-worker-name" class="text-xs text-emerald-400 font-semibold"></p>
+        </div>
+        <button type="button" data-close-modal="modal-payment-dates" class="text-zinc-400 hover:text-white px-2 py-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <form id="form-add-payment-date" class="space-y-3 p-3.5 rounded-xl bg-void-900 border border-void-700">
+          <input type="hidden" id="payment-dates-worker-id" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="payment-date-input" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-300 mb-1">Payment Date</label>
+              <input id="payment-date-input" type="text" required placeholder="e.g. 05/12/2026" class="w-full px-3 py-2 rounded-lg bg-void-950 border border-void-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="payment-amount-input" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-300 mb-1">Amount / Shifts (Optional)</label>
+              <input id="payment-amount-input" type="text" placeholder="e.g. 3,600 TL (2 sh)" class="w-full px-3 py-2 rounded-lg bg-void-950 border border-void-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <div>
+            <label for="payment-note-input" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-300 mb-1">Note (Optional)</label>
+            <input id="payment-note-input" type="text" placeholder="e.g. Cash / Bank transfer" class="w-full px-3 py-2 rounded-lg bg-void-950 border border-void-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs cursor-pointer">
+            + Add Payment Date
+          </button>
+        </form>
+
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Recorded Payment Dates (Visible to Worker)</div>
+          <div id="payment-dates-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
         </div>
       </div>
     </div>
@@ -1404,12 +1491,26 @@
             const safeName = String(w.name || `Worker ${idx + 1}`);
             const fallbackUser = safeName.toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, '') || `worker${idx + 1}`;
             const safeUser = String(w.username || fallbackUser).toLowerCase();
+            const isComm = Boolean(w.commission);
+            const rawCustomComm = w.commissionRate !== undefined && w.commissionRate !== null && w.commissionRate !== ''
+              ? Number(w.commissionRate)
+              : (isComm ? base.settings.commissionRate : 0);
             return {
               id: String(w.id || `w-norm-${idx}`),
               name: safeName,
               username: safeUser,
               password: String(w.password || `${safeUser}123`),
-              commission: Boolean(w.commission),
+              commission: isComm,
+              commissionRate: isComm ? Math.max(0, rawCustomComm) : 0,
+              notes: String(w.notes || ''),
+              paymentDates: Array.isArray(w.paymentDates)
+                ? w.paymentDates.map((p, pIdx) => ({
+                    id: String(p.id || `pay-${idx}-${pIdx}`),
+                    date: String(p.date || ''),
+                    amountNote: String(p.amountNote || ''),
+                    note: String(p.note || ''),
+                  }))
+                : [],
               outOfPocketRShifts: Math.max(0, Number(w.outOfPocketRShifts) || 0),
               shifts: Array.isArray(w.shifts)
                 ? w.shifts.map((s, sIdx) => ({
@@ -1579,16 +1680,36 @@
         persistSession(null);
       }
 
+      function fmtTL(val) {
+        return `${Number(val || 0).toLocaleString('en-US', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        })} TL`;
+      }
+
+      function fmtShift(val) {
+        const n = Number(val || 0);
+        return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
+      }
+
       function renderActiveView() {
         const loginView = document.getElementById('login-view');
         const workerView = document.getElementById('worker-portal-view');
         const adminView = document.getElementById('admin-dashboard-view');
 
         if (!session) {
-          loginView.classList.remove('hidden');
-          workerView.classList.add('hidden');
-          adminView.classList.add('hidden');
+          if (loginView) loginView.classList.remove('hidden');
+          if (workerView) workerView.classList.add('hidden');
+          if (adminView) adminView.classList.add('hidden');
           updateCloudSyncIndicators();
+          return;
+        }
+
+        if (session.role === 'admin') {
+          if (loginView) loginView.classList.add('hidden');
+          if (workerView) workerView.classList.add('hidden');
+          if (adminView) adminView.classList.remove('hidden');
+          renderAdminDashboard();
           return;
         }
 
@@ -1598,36 +1719,25 @@
             persistSession(null);
             return;
           }
-          loginView.classList.add('hidden');
-          adminView.classList.add('hidden');
-          workerView.classList.remove('hidden');
+          if (loginView) loginView.classList.add('hidden');
+          if (adminView) adminView.classList.add('hidden');
+          if (workerView) workerView.classList.remove('hidden');
           renderWorkerPortal(worker);
-          return;
         }
-
-        loginView.classList.add('hidden');
-        workerView.classList.add('hidden');
-        adminView.classList.remove('hidden');
-        renderAdminDashboard();
       }
 
-      // =====================================================================
-      // WORKER READ-ONLY PORTAL (STRICT ISOLATION, NO COMMISSION MATH SHOWN)
-      // =====================================================================
-      function fmtTL(amount) {
-        return `${Number(amount || 0).toLocaleString('en-US')} TL`;
-      }
-
-      function fmtShift(num) {
-        const n = Number(num || 0);
-        if (Number.isInteger(n)) return `${n}`;
-        return `${n.toFixed(1).replace('.5', ' ½')}`;
+      function getWorkerCommissionDeduction(worker) {
+        if (!worker || !worker.commission) return 0;
+        if (worker.commissionRate !== undefined && worker.commissionRate !== null && worker.commissionRate !== '') {
+          return Math.max(0, Number(worker.commissionRate) || 0);
+        }
+        return Number(state.settings.commissionRate) || 300;
       }
 
       function renderWorkerPortal(worker) {
         const baseRate = Number(state.settings.shiftRate) || 1800;
-        const commDeduction = Number(state.settings.commissionRate) || 300;
-        // Commission workers are registered cleanly at 1,500 TL/shift with zero mention of 1,800 or 300
+        const commDeduction = getWorkerCommissionDeduction(worker);
+        // Commission workers are registered cleanly at their effective shift rate with zero mention of commission deductions
         const workerShiftRate = worker.commission ? Math.max(0, baseRate - commDeduction) : baseRate;
 
         const totalShifts = worker.shifts.reduce((sum, s) => sum + Number(s.count || 0), 0);
@@ -1642,6 +1752,7 @@
         const paidAmountTL = totalPaidShifts * workerShiftRate;
         const unpaidShifts = Math.max(0, totalShifts - totalPaidShifts);
         const leftUnpaidTL = Math.max(0, totalPaymentTL - paidAmountTL);
+        const paymentDates = Array.isArray(worker.paymentDates) ? worker.paymentDates : [];
 
         const avatarEl = document.getElementById('wp-avatar');
         const nameEl = document.getElementById('wp-worker-name');
@@ -1697,6 +1808,41 @@
               </div>
             </div>
           </div>
+
+          ${
+            paymentDates.length > 0
+              ? `
+                <div class="rounded-2xl bg-void-850 border border-emerald-500/40 overflow-hidden shadow-lg">
+                  <div class="px-5 py-3.5 bg-emerald-950/35 border-b border-emerald-500/30 flex items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-extrabold text-emerald-300">Wage Payment Dates</h3>
+                      <p class="text-[11px] text-zinc-400">Dates when wages were paid to you</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 font-mono text-xs font-bold text-emerald-300">
+                      ${paymentDates.length} payment(s)
+                    </span>
+                  </div>
+                  <div class="divide-y divide-void-800">
+                    ${paymentDates
+                      .map(
+                        p => `
+                        <div class="px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
+                          <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs font-bold text-emerald-300">
+                              ${escapeHtml(p.date)}
+                            </span>
+                            ${p.note ? `<span class="text-xs text-zinc-300">${escapeHtml(p.note)}</span>` : '<span class="text-xs text-zinc-400">Wage payment recorded</span>'}
+                          </div>
+                          ${p.amountNote ? `<span class="font-mono text-xs font-bold text-white">${escapeHtml(p.amountNote)}</span>` : ''}
+                        </div>
+                      `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              `
+              : ''
+          }
 
           <div class="rounded-2xl bg-void-850 border border-void-700 overflow-hidden shadow-xl">
             <div class="px-5 py-4 bg-void-900 border-b border-void-700 flex items-center justify-between gap-2 flex-wrap">
@@ -1770,6 +1916,7 @@
         let workersTotalShifts = 0;
         let totalRShifts = 0;
         let totalCommissionShifts = 0;
+        let totalCommissionTL = 0;
         let reviewFlagCount = activeRammah.filter(s => s.needsReview).length;
 
         const workersComputed = state.workers.map(w => {
@@ -1781,17 +1928,21 @@
 
           paidFromWorkShifts += workPaidShifts;
 
-          const effectiveWorkerRate = w.commission ? workerCommRate : rate;
+          const workerCommDeduction = getWorkerCommissionDeduction(w);
+          const effectiveWorkerRate = w.commission ? Math.max(0, rate - workerCommDeduction) : rate;
           const workerWageTotalTL = totalShifts * effectiveWorkerRate;
           const rPaidTL = rShifts * rate;
           const workPaidTL = workPaidShifts * effectiveWorkerRate;
           const remainingUnpaidTL = Math.max(0, workerWageTotalTL - rPaidTL - workPaidTL);
-          const commissionEarnedTL = w.commission ? totalShifts * commRate : 0;
+          const commissionEarnedTL = w.commission ? totalShifts * workerCommDeduction : 0;
           const workerReviewCount = w.shifts.filter(s => s.needsReview).length;
 
           workersTotalShifts += totalShifts;
           totalRShifts += rShifts;
-          if (w.commission) totalCommissionShifts += totalShifts;
+          if (w.commission) {
+            totalCommissionShifts += totalShifts;
+            totalCommissionTL += commissionEarnedTL;
+          }
           reviewFlagCount += workerReviewCount;
 
           return {
@@ -1799,6 +1950,7 @@
             totalShifts,
             rShifts,
             workPaidShifts,
+            workerCommDeduction,
             effectiveWorkerRate,
             workerWageTotalTL,
             rPaidTL,
@@ -1811,9 +1963,8 @@
 
         const paidFromWorkTL = paidFromWorkShifts * rate;
         const rReimbursementTL = totalRShifts * rate;             // 6 * 1800 = 10,800 TL
-        const totalCommissionTL = totalCommissionShifts * commRate; // 25.5 * 300 = 7,650 TL
 
-        // Rammah Toplam: 19*1800 (34,200) + 6*1800 (10,800) + 25.5*300 (7,650) = 52,650 TL
+        // Rammah Toplam: 19*1800 (34,200) + 6*1800 (10,800) + sum of per-worker commissions
         const rammahToplamTL = rammahOwnTL + rReimbursementTL + totalCommissionTL;
 
         // Overall Total: 85.5 active shifts * 1,800 TL = 153,900 TL
@@ -2310,9 +2461,9 @@
                         <span class="px-2 py-0.5 rounded-md bg-void-950 border border-void-700 font-mono text-[10px] text-zinc-400">
                           @${escapeHtml(w.username)}
                         </span>
-                        <button type="button" data-worker-id="${escapeHtml(w.id)}" title="Toggle ❇️ 300 TL commission (1,500 TL vs 1,800 TL)"
+                        <button type="button" data-worker-id="${escapeHtml(w.id)}" title="Toggle ❇️ commission (edit rate in Edit)"
                           class="toggle-comm-btn px-2 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer ${w.commission ? 'bg-ember-500/15 text-ember-400 border-ember-500/40 hover:bg-ember-500/25' : 'bg-void-800 text-zinc-400 border-void-600 hover:text-white'}">
-                          ${w.commission ? `❇️ ${fmtTL(w.effectiveWorkerRate)}/sh (-${m.commRate})` : `${fmtTL(w.effectiveWorkerRate)}/sh`}
+                          ${w.commission ? `❇️ ${fmtTL(w.effectiveWorkerRate)}/sh (-${w.workerCommDeduction})` : `${fmtTL(w.effectiveWorkerRate)}/sh`}
                         </button>
                         ${
                           w.workerReviewCount > 0
@@ -2327,7 +2478,10 @@
                       </div>
                     </div>
 
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                      <button type="button" data-worker-id="${escapeHtml(w.id)}" class="worker-paydates-btn px-2 py-1.5 rounded-lg bg-void-800 hover:bg-void-700 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold cursor-pointer">
+                        Pay Dates${w.paymentDates && w.paymentDates.length ? ` (${w.paymentDates.length})` : ''}
+                      </button>
                       <button type="button" data-worker-id="${escapeHtml(w.id)}" class="worker-pwd-btn px-2 py-1.5 rounded-lg bg-void-800 hover:bg-void-700 border border-ember-500/40 text-ember-300 text-[11px] font-bold cursor-pointer">
                         Pass
                       </button>
@@ -2339,6 +2493,68 @@
                       </button>
                       <button type="button" data-worker-id="${escapeHtml(w.id)}" class="worker-edit-btn px-2 py-1.5 rounded-lg bg-void-800 hover:bg-void-700 border border-void-600 text-zinc-300 text-[11px] font-semibold cursor-pointer">
                         Edit
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Per-Worker Custom Commission Rate Control -->
+                  <div class="px-4 py-2 bg-void-900/60 border-b border-void-800/80 flex items-center justify-between gap-2 flex-wrap">
+                    <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        data-worker-id="${escapeHtml(w.id)}"
+                        class="worker-inline-comm-cb accent-ember-500 rounded w-4 h-4"
+                        ${w.commission ? 'checked' : ''}
+                      />
+                      <span class="font-semibold ${w.commission ? 'text-ember-400' : 'text-zinc-400'}">❇️ Commission Deduction</span>
+                    </label>
+                    ${
+                      w.commission
+                        ? `
+                          <div class="flex items-center gap-1.5">
+                            <input
+                              type="number"
+                              step="10"
+                              min="0"
+                              data-worker-id="${escapeHtml(w.id)}"
+                              value="${w.workerCommDeduction}"
+                              aria-label="Commission deduction for ${escapeHtml(w.name)}"
+                              class="worker-inline-comm-rate-input w-20 px-2 py-1 rounded-lg bg-void-950 border border-ember-500/50 focus:border-ember-500 text-right font-mono text-xs font-bold text-ember-300 focus:outline-none"
+                            />
+                            <span class="text-[11px] font-mono text-zinc-400">TL/sh (Net: <strong class="text-white">${fmtTL(w.effectiveWorkerRate)}</strong>)</span>
+                          </div>
+                        `
+                        : `<span class="text-[11px] font-mono text-zinc-500">None (Full ${fmtTL(m.rate)}/sh)</span>`
+                    }
+                  </div>
+
+                  <!-- Worker Notes / Comments & Payment Dates Strip -->
+                  <div class="px-4 py-2.5 bg-void-950/60 border-b border-void-800/80 space-y-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">Note:</span>
+                      <input
+                        type="text"
+                        data-worker-id="${escapeHtml(w.id)}"
+                        value="${escapeHtml(w.notes || '')}"
+                        placeholder="Add important info or comment for ${escapeHtml(w.name)}..."
+                        class="worker-inline-note-input w-full px-2.5 py-1 rounded-lg bg-void-900 border border-void-700/80 focus:border-ember-500 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none"
+                      />
+                    </div>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Paid Dates:</span>
+                        ${
+                          w.paymentDates && w.paymentDates.length > 0
+                            ? w.paymentDates
+                                .map(
+                                  p => `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] font-bold text-emerald-300" title="${escapeHtml(p.amountNote || '')} ${escapeHtml(p.note || '')}">${escapeHtml(p.date)}${p.amountNote ? ` (${escapeHtml(p.amountNote)})` : ''}</span>`
+                                )
+                                .join('')
+                            : '<span class="text-[11px] text-zinc-500">None recorded</span>'
+                        }
+                      </div>
+                      <button type="button" data-worker-id="${escapeHtml(w.id)}" class="worker-paydates-btn text-[11px] font-bold text-emerald-400 hover:underline cursor-pointer">
+                        + Log Date
                       </button>
                     </div>
                   </div>
@@ -2458,7 +2674,7 @@
                       <tr class="hover:bg-void-800/50 transition">
                         <td class="py-3 px-4 font-bold text-white">
                           ${escapeHtml(w.name)}
-                          ${w.commission ? '<span class="ml-1 text-xs text-ember-400">❇️</span>' : ''}
+                          ${w.commission ? `<span class="ml-1 text-xs text-ember-400">❇️ (-${w.workerCommDeduction})</span>` : ''}
                           ${w.workerReviewCount > 0 ? '<span class="ml-1 text-xs text-amber-300">❔</span>' : ''}
                         </td>
                         <td class="py-3 px-4 text-right font-mono text-zinc-200">${fmtShift(w.totalShifts)}</td>
@@ -2692,6 +2908,10 @@
       function openWorkerModal(workerId = null) {
         if (!requireAdmin()) return;
         const delBtn = document.getElementById('delete-worker-btn');
+        const commCheckbox = document.getElementById('worker-commission-checkbox');
+        const customCommWrapper = document.getElementById('worker-custom-commission-wrapper');
+        const customCommInput = document.getElementById('worker-commission-amount-input');
+        const notesInput = document.getElementById('worker-notes-input');
 
         if (workerId) {
           const worker = state.workers.find(w => w.id === workerId);
@@ -2704,7 +2924,10 @@
           document.getElementById('worker-rpaid-input').value = worker.outOfPocketRShifts || 0;
           document.getElementById('worker-initial-shifts-input').value = 0;
           document.getElementById('worker-initial-shifts-input').disabled = true;
-          document.getElementById('worker-commission-checkbox').checked = Boolean(worker.commission);
+          commCheckbox.checked = Boolean(worker.commission);
+          customCommInput.value = worker.commission ? getWorkerCommissionDeduction(worker) : (Number(state.settings.commissionRate) || 300);
+          customCommWrapper.classList.toggle('hidden', !worker.commission);
+          if (notesInput) notesInput.value = worker.notes || '';
           delBtn.classList.remove('hidden');
         } else {
           document.getElementById('worker-modal-title').textContent = 'Add New Worker';
@@ -2715,7 +2938,10 @@
           document.getElementById('worker-rpaid-input').value = '0';
           document.getElementById('worker-initial-shifts-input').value = '0';
           document.getElementById('worker-initial-shifts-input').disabled = false;
-          document.getElementById('worker-commission-checkbox').checked = false;
+          commCheckbox.checked = false;
+          customCommInput.value = Number(state.settings.commissionRate) || 300;
+          customCommWrapper.classList.add('hidden');
+          if (notesInput) notesInput.value = '';
           delBtn.classList.add('hidden');
         }
 
@@ -2733,6 +2959,11 @@
         const password = document.getElementById('worker-password-input').value.trim() || `${username}123`;
         const outOfPocketRShifts = parseFloat(document.getElementById('worker-rpaid-input').value) || 0;
         const commission = document.getElementById('worker-commission-checkbox').checked;
+        const rawCommRate = parseFloat(document.getElementById('worker-commission-amount-input').value);
+        const commissionRate = commission
+          ? (!Number.isNaN(rawCommRate) && rawCommRate >= 0 ? rawCommRate : (Number(state.settings.commissionRate) || 300))
+          : 0;
+        const notes = (document.getElementById('worker-notes-input')?.value || '').trim();
 
         if (!name) {
           showToast('Worker name is required', 'error');
@@ -2755,6 +2986,8 @@
             worker.password = password;
             worker.outOfPocketRShifts = Math.max(0, outOfPocketRShifts);
             worker.commission = commission;
+            worker.commissionRate = commissionRate;
+            worker.notes = notes;
           }
           showToast(`Updated ${name}`);
         } else {
@@ -2776,6 +3009,9 @@
             username,
             password,
             commission,
+            commissionRate,
+            notes,
+            paymentDates: [],
             outOfPocketRShifts: Math.max(0, outOfPocketRShifts),
             shifts,
           });
@@ -2936,12 +3172,267 @@
         lines.push(`Paid & Spent (✅\\) : ${m.spentExcludedTL}tl`);
         lines.push(`Paid from Work (✅) : ${m.paidFromWorkTL}tl (${fmtShift(m.paidFromWorkShifts)} shifts)`);
         lines.push(`(R) Paid : ${m.rReimbursementTL}tl (${fmtShift(m.totalRShifts)} shifts)`);
-        lines.push(`Commissions ❇️ : ${m.totalCommissionTL}tl (${fmtShift(m.totalCommissionShifts)} shifts x ${m.commRate}tl)`);
+        lines.push(`Commissions ❇️ : ${m.totalCommissionTL}tl (${fmtShift(m.totalCommissionShifts)} shifts)`);
         lines.push(`Workers Remaining Payout : ${m.remainingWorkersPayoutTL}tl`);
         lines.push(`Rammah Toplam : ${m.rammahToplamTL}tl`);
 
         document.getElementById('summary-export-textarea').value = lines.join('\n');
         openModalById('modal-summary');
+      }
+
+      // =====================================================================
+      // DATE-BASED SITE & WORKER SUMMARY REPORT + WAGE PAYMENT DATES
+      // =====================================================================
+      let selectedReportDates = new Set();
+
+      function getAllUniqueShiftDates() {
+        const seen = new Set();
+        const ordered = [];
+        state.rammahShifts
+          .filter(s => !s.archived)
+          .forEach(s => {
+            const d = String(s.date || '').trim();
+            if (d && !seen.has(d)) {
+              seen.add(d);
+              ordered.push(d);
+            }
+          });
+        state.workers.forEach(w => {
+          w.shifts.forEach(s => {
+            const d = String(s.date || '').trim();
+            if (d && !seen.has(d)) {
+              seen.add(d);
+              ordered.push(d);
+            }
+          });
+        });
+        return ordered;
+      }
+
+      function openDateReportModal() {
+        if (!requireAdmin()) return;
+        const dates = getAllUniqueShiftDates();
+        selectedReportDates = new Set(dates);
+        renderDateReportCheckboxes(dates);
+        renderDateReportOutput();
+        openModalById('modal-date-report');
+      }
+
+      function renderDateReportCheckboxes(dates) {
+        const box = document.getElementById('date-report-checkboxes');
+        if (!box) return;
+        if (dates.length === 0) {
+          box.innerHTML = '<span class="text-xs text-zinc-500">No shift dates available yet.</span>';
+          return;
+        }
+        box.innerHTML = dates
+          .map(d => {
+            const checked = selectedReportDates.has(d);
+            return `
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition ${
+                checked
+                  ? 'bg-ember-500/20 border-ember-500/60 text-ember-300 font-bold'
+                  : 'bg-void-950 border-void-700 text-zinc-400 hover:text-white'
+              }">
+                <input type="checkbox" class="date-report-cb accent-ember-500 rounded" value="${escapeHtml(d)}" ${checked ? 'checked' : ''} />
+                <span>${escapeHtml(d)}</span>
+              </label>
+            `;
+          })
+          .join('');
+      }
+
+      function renderDateReportOutput() {
+        const cardsContainer = document.getElementById('date-report-preview-cards');
+        const textarea = document.getElementById('date-report-textarea');
+        if (!cardsContainer || !textarea) return;
+
+        const chosenDates = getAllUniqueShiftDates().filter(d => selectedReportDates.has(d));
+        if (chosenDates.length === 0) {
+          cardsContainer.innerHTML = '<div class="p-6 rounded-xl bg-void-900 border border-void-700 text-center text-xs text-zinc-400">Select at least one date above to generate the summary.</div>';
+          textarea.value = '';
+          return;
+        }
+
+        const groups = [];
+        let grandTotalShifts = 0;
+        const grandUniquePeople = new Set();
+
+        chosenDates.forEach(dateStr => {
+          const siteMap = new Map();
+
+          const addEntry = (personName, siteName, count) => {
+            const cleanSite = String(siteName || 'Unspecified Location').trim();
+            if (!siteMap.has(cleanSite)) {
+              siteMap.set(cleanSite, {
+                date: dateStr,
+                location: cleanSite,
+                workerShifts: new Map(),
+                totalShifts: 0,
+              });
+            }
+            const g = siteMap.get(cleanSite);
+            g.workerShifts.set(personName, (g.workerShifts.get(personName) || 0) + Number(count || 0));
+            g.totalShifts += Number(count || 0);
+            grandTotalShifts += Number(count || 0);
+            grandUniquePeople.add(personName);
+          };
+
+          state.rammahShifts
+            .filter(s => !s.archived && String(s.date || '').trim() === dateStr)
+            .forEach(s => addEntry('RAMMAH', s.site, s.count));
+
+          state.workers.forEach(w => {
+            w.shifts
+              .filter(s => String(s.date || '').trim() === dateStr)
+              .forEach(s => addEntry(w.name, s.site, s.count));
+          });
+
+          siteMap.forEach(g => groups.push(g));
+        });
+
+        const textLines = ['SHIFT SUMMARY BY DATE & LOCATION', '================================'];
+        cardsContainer.innerHTML =
+          groups
+            .map(g => {
+              const peopleList = Array.from(g.workerShifts.entries());
+              const numPeople = peopleList.length;
+
+              textLines.push(`Date: ${g.date}`);
+              textLines.push(`Location: ${g.location}`);
+              textLines.push(`Number of People: ${numPeople}`);
+              textLines.push('Shifts per Worker:');
+              peopleList.forEach(([pName, shCount]) => {
+                textLines.push(`  - ${pName}: ${fmtShift(shCount)} shift(s)`);
+              });
+              textLines.push(`Subtotal Shifts: ${fmtShift(g.totalShifts)}`);
+              textLines.push('--------------------------------');
+
+              return `
+                <div class="rounded-xl bg-void-900 border border-void-700 p-4 space-y-2">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-md bg-ember-500 text-black font-mono text-xs font-extrabold">${escapeHtml(g.date)}</span>
+                      <span class="text-sm font-bold text-white">${escapeHtml(g.location)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 font-mono text-xs">
+                      <span class="px-2 py-0.5 rounded bg-void-800 border border-void-600 text-zinc-200">${numPeople} People</span>
+                      <span class="px-2 py-0.5 rounded bg-ember-500/15 border border-ember-500/40 text-ember-400 font-bold">${fmtShift(g.totalShifts)} Shifts</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${peopleList
+                      .map(
+                        ([pName, shCount]) => `
+                        <span class="px-2.5 py-1 rounded-lg bg-void-950 border border-void-800 text-xs text-zinc-200">
+                          <strong class="text-white">${escapeHtml(pName)}</strong>: <span class="font-mono text-ember-400 font-bold">${fmtShift(shCount)} sh</span>
+                        </span>
+                      `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              `;
+            })
+            .join('') +
+          `
+            <div class="rounded-xl bg-gradient-to-r from-ember-950/70 to-void-900 border border-ember-500/60 p-4 flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-ember-400">Grand Total (${chosenDates.length} date(s))</span>
+              <div class="font-mono text-sm font-extrabold text-white">
+                ${grandUniquePeople.size} People • <span class="text-ember-400">${fmtShift(grandTotalShifts)} Total Shifts</span>
+              </div>
+            </div>
+          `;
+
+        textLines.push(`TOTAL (${chosenDates.length} date(s)): ${grandUniquePeople.size} People | ${fmtShift(grandTotalShifts)} Shifts`);
+        textarea.value = textLines.join('\n');
+      }
+
+      function handleCopyDateReport() {
+        const ta = document.getElementById('date-report-textarea');
+        if (!ta || !ta.value.trim()) {
+          showToast('No summary text to copy', 'error');
+          return;
+        }
+        ta.select();
+        ta.setSelectionRange(0, 999999);
+        document.execCommand('copy');
+        showToast('Date summary copied to clipboard');
+      }
+
+      function openPaymentDatesModal(workerId) {
+        if (!requireAdmin()) return;
+        const worker = state.workers.find(w => w.id === workerId);
+        if (!worker) return;
+        document.getElementById('payment-dates-worker-id').value = worker.id;
+        document.getElementById('payment-dates-worker-name').textContent = worker.name;
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        document.getElementById('payment-date-input').value = `${dd}/${mm}/${yyyy}`;
+        document.getElementById('payment-amount-input').value = '';
+        document.getElementById('payment-note-input').value = '';
+        renderPaymentDatesList(worker);
+        openModalById('modal-payment-dates');
+      }
+
+      function renderPaymentDatesList(worker) {
+        const list = document.getElementById('payment-dates-list');
+        if (!list) return;
+        const items = Array.isArray(worker.paymentDates) ? worker.paymentDates : [];
+        if (items.length === 0) {
+          list.innerHTML = '<div class="p-4 rounded-xl bg-void-900 border border-void-800 text-center text-xs text-zinc-500">No wage payment dates logged yet.</div>';
+          return;
+        }
+        list.innerHTML = items
+          .map(
+            p => `
+            <div class="p-3 rounded-xl bg-void-900 border border-void-700 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs font-bold text-emerald-300">${escapeHtml(p.date)}</span>
+                  ${p.amountNote ? `<span class="font-mono text-xs font-bold text-white">${escapeHtml(p.amountNote)}</span>` : ''}
+                </div>
+                ${p.note ? `<div class="text-[11px] text-zinc-400 mt-1 truncate">${escapeHtml(p.note)}</div>` : ''}
+              </div>
+              <button type="button" data-pay-id="${escapeHtml(p.id)}" class="delete-pay-date-btn px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-800/60 text-[11px] font-bold text-rose-300 cursor-pointer shrink-0">
+                Remove
+              </button>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function handleAddPaymentDateSubmit(event) {
+        event.preventDefault();
+        if (!requireAdmin()) return;
+        const workerId = document.getElementById('payment-dates-worker-id').value;
+        const worker = state.workers.find(w => w.id === workerId);
+        if (!worker) return;
+
+        const date = document.getElementById('payment-date-input').value.trim();
+        const amountNote = document.getElementById('payment-amount-input').value.trim();
+        const note = document.getElementById('payment-note-input').value.trim();
+        if (!date) {
+          showToast('Payment date is required', 'error');
+          return;
+        }
+
+        if (!Array.isArray(worker.paymentDates)) worker.paymentDates = [];
+        worker.paymentDates.push({
+          id: `pay-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          date,
+          amountNote,
+          note,
+        });
+
+        document.getElementById('payment-amount-input').value = '';
+        document.getElementById('payment-note-input').value = '';
+        renderPaymentDatesList(worker);
+        persistState(true);
+        showToast(`Added payment date (${date}) for ${worker.name}`);
       }
 
       function handleCopySummary() {
@@ -3194,6 +3685,9 @@
         const openSummaryBtn = document.getElementById('open-summary-btn');
         if (openSummaryBtn) openSummaryBtn.addEventListener('click', openSummaryModal);
 
+        const openDateReportBtn = document.getElementById('open-date-report-btn');
+        if (openDateReportBtn) openDateReportBtn.addEventListener('click', openDateReportModal);
+
         const openSettingsBtn = document.getElementById('open-settings-btn');
         if (openSettingsBtn) openSettingsBtn.addEventListener('click', openSettingsModal);
 
@@ -3336,6 +3830,12 @@
               return;
             }
 
+            const payDatesBtn = e.target.closest('.worker-paydates-btn');
+            if (payDatesBtn) {
+              openPaymentDatesModal(payDatesBtn.getAttribute('data-worker-id'));
+              return;
+            }
+
             const viewBtn = e.target.closest('.worker-view-btn');
             if (viewBtn) {
               const wId = viewBtn.getAttribute('data-worker-id');
@@ -3359,11 +3859,15 @@
               const w = state.workers.find(x => x.id === wId);
               if (w) {
                 w.commission = !w.commission;
+                if (w.commission && (!w.commissionRate || Number(w.commissionRate) <= 0)) {
+                  w.commissionRate = Number(state.settings.commissionRate) || 300;
+                }
                 persistState(true);
+                const effRate = Math.max(0, (Number(state.settings.shiftRate) || 1800) - getWorkerCommissionDeduction(w));
                 showToast(
                   w.commission
-                    ? `${w.name}: ❇️ 1,500 TL/sh (+300 TL to Rammah)`
-                    : `${w.name}: 1,800 TL/sh standard`
+                    ? `${w.name}: ❇️ ${fmtTL(effRate)}/sh (-${getWorkerCommissionDeduction(w)} TL to Rammah)`
+                    : `${w.name}: ${fmtTL(state.settings.shiftRate)}/sh standard`
                 );
               }
               return;
@@ -3421,6 +3925,54 @@
               }
             }
           });
+
+          mainArea.addEventListener('change', e => {
+            if (!requireAdmin()) return;
+
+            const commCb = e.target.closest('.worker-inline-comm-cb');
+            if (commCb) {
+              const wId = commCb.getAttribute('data-worker-id');
+              const w = state.workers.find(x => x.id === wId);
+              if (w) {
+                w.commission = commCb.checked;
+                if (w.commission && (!w.commissionRate || Number(w.commissionRate) <= 0)) {
+                  w.commissionRate = Number(state.settings.commissionRate) || 300;
+                }
+                persistState(true);
+                showToast(
+                  w.commission
+                    ? `Enabled commission (-${getWorkerCommissionDeduction(w)} TL/sh) for ${w.name}`
+                    : `Disabled commission for ${w.name}`
+                );
+              }
+              return;
+            }
+
+            const commRateInput = e.target.closest('.worker-inline-comm-rate-input');
+            if (commRateInput) {
+              const wId = commRateInput.getAttribute('data-worker-id');
+              const w = state.workers.find(x => x.id === wId);
+              const val = parseFloat(commRateInput.value);
+              if (w && !Number.isNaN(val) && val >= 0) {
+                w.commission = true;
+                w.commissionRate = val;
+                persistState(true);
+                showToast(`Set ${w.name}'s commission deduction to ${val} TL/shift`);
+              }
+              return;
+            }
+
+            const noteInput = e.target.closest('.worker-inline-note-input');
+            if (noteInput) {
+              const wId = noteInput.getAttribute('data-worker-id');
+              const w = state.workers.find(x => x.id === wId);
+              if (w) {
+                w.notes = noteInput.value.trim();
+                persistState(false);
+                showToast(`Saved note for ${w.name}`);
+              }
+            }
+          });
         }
 
         // Modal close buttons & backdrop clicks
@@ -3428,7 +3980,7 @@
           btn.addEventListener('click', () => closeModalById(btn.getAttribute('data-close-modal')));
         });
 
-        ['modal-log-shift', 'modal-edit-shift', 'modal-worker', 'modal-worker-logins', 'modal-summary', 'modal-settings', 'modal-cloud-sync'].forEach(
+        ['modal-log-shift', 'modal-edit-shift', 'modal-worker', 'modal-worker-logins', 'modal-summary', 'modal-settings', 'modal-cloud-sync', 'modal-date-report', 'modal-payment-dates'].forEach(
           modalId => {
             const modalEl = document.getElementById(modalId);
             if (modalEl) {
@@ -3438,6 +3990,66 @@
             }
           }
         );
+
+        // Worker Passwords & Admin Credentials modal controls
+        document.getElementById('save-admin-creds-btn')?.addEventListener('click', handleSaveAdminCredentials);
+        document.getElementById('worker-logins-list')?.addEventListener('click', e => {
+          if (!requireAdmin()) return;
+
+          const toggleBtn = e.target.closest('.row-toggle-pwd-btn');
+          if (toggleBtn) {
+            const wId = toggleBtn.getAttribute('data-worker-id');
+            if (revealedPasswordIds.has(wId)) revealedPasswordIds.delete(wId);
+            else revealedPasswordIds.add(wId);
+            renderPasswordsList(wId);
+            return;
+          }
+
+          const saveBtn = e.target.closest('.row-save-pwd-btn');
+          if (saveBtn) {
+            const wId = saveBtn.getAttribute('data-worker-id');
+            const w = state.workers.find(x => x.id === wId);
+            const uField = document.getElementById(`user-field-${wId}`);
+            const pField = document.getElementById(`pwd-field-${wId}`);
+            if (w && uField && pField) {
+              const nextUser = uField.value.trim().toLowerCase();
+              const nextPass = pField.value.trim();
+              if (!nextUser || !nextPass) {
+                showToast('Username and password cannot be empty', 'error');
+                return;
+              }
+              const taken = state.workers.find(
+                other => other.id !== wId && String(other.username || '').toLowerCase() === nextUser
+              );
+              if (taken || nextUser === String(state.adminAuth.username || '').toLowerCase()) {
+                showToast('Username already in use', 'error');
+                return;
+              }
+              w.username = nextUser;
+              w.password = nextPass;
+              persistState(true);
+              renderPasswordsList(wId);
+              showToast(`Saved login for ${w.name}`);
+            }
+            return;
+          }
+
+          const copyBtn = e.target.closest('.row-copy-creds-btn');
+          if (copyBtn) {
+            const wId = copyBtn.getAttribute('data-worker-id');
+            const w = state.workers.find(x => x.id === wId);
+            if (w) {
+              const text = `Shift Portal Login (${w.name})\nUsername: ${w.username}\nPassword: ${w.password}`;
+              const temp = document.createElement('textarea');
+              temp.value = text;
+              document.body.appendChild(temp);
+              temp.select();
+              document.execCommand('copy');
+              temp.remove();
+              showToast(`Copied ${w.name}'s login details`);
+            }
+          }
+        });
 
         // Cloud Sync modal controls
         document.getElementById('cloud-firebase-url-input')?.addEventListener('input', e => {
@@ -3473,58 +4085,48 @@
         document.getElementById('delete-editing-shift-btn')?.addEventListener('click', handleDeleteEditingShift);
 
         // Worker add/edit modal controls
+        document.getElementById('worker-commission-checkbox')?.addEventListener('change', e => {
+          const wrapper = document.getElementById('worker-custom-commission-wrapper');
+          if (wrapper) wrapper.classList.toggle('hidden', !e.target.checked);
+        });
         document.getElementById('form-worker')?.addEventListener('submit', handleWorkerFormSubmit);
         document.getElementById('delete-worker-btn')?.addEventListener('click', handleDeleteWorker);
 
-        // Passwords modal controls
-        document.getElementById('save-admin-login-btn')?.addEventListener('click', handleSaveAdminCredentials);
-        document.getElementById('worker-logins-list')?.addEventListener('click', e => {
-          const revBtn = e.target.closest('.row-toggle-pwd-btn');
-          if (revBtn) {
-            const wId = revBtn.getAttribute('data-worker-id');
-            if (revealedPasswordIds.has(wId)) revealedPasswordIds.delete(wId);
-            else revealedPasswordIds.add(wId);
-            renderPasswordsList();
-            return;
-          }
+        // Date report modal controls
+        document.getElementById('date-report-checkboxes')?.addEventListener('change', e => {
+          const cb = e.target.closest('.date-report-cb');
+          if (!cb) return;
+          if (cb.checked) selectedReportDates.add(cb.value);
+          else selectedReportDates.delete(cb.value);
+          renderDateReportCheckboxes(getAllUniqueShiftDates());
+          renderDateReportOutput();
+        });
+        document.getElementById('date-report-select-all-btn')?.addEventListener('click', () => {
+          const dates = getAllUniqueShiftDates();
+          selectedReportDates = new Set(dates);
+          renderDateReportCheckboxes(dates);
+          renderDateReportOutput();
+        });
+        document.getElementById('date-report-clear-all-btn')?.addEventListener('click', () => {
+          selectedReportDates.clear();
+          renderDateReportCheckboxes(getAllUniqueShiftDates());
+          renderDateReportOutput();
+        });
+        document.getElementById('copy-date-report-btn')?.addEventListener('click', handleCopyDateReport);
 
-          const saveBtn = e.target.closest('.row-save-pwd-btn');
-          if (saveBtn) {
-            const wId = saveBtn.getAttribute('data-worker-id');
-            const worker = state.workers.find(x => x.id === wId);
-            if (!worker) return;
-            const uVal = (document.getElementById(`user-field-${wId}`)?.value || '').trim().toLowerCase();
-            const pVal = (document.getElementById(`pwd-field-${wId}`)?.value || '').trim();
-            if (!uVal || !pVal) {
-              showToast('Username and password are required', 'error');
-              return;
-            }
-            const dup = state.workers.find(x => x.id !== wId && String(x.username).toLowerCase() === uVal);
-            if (dup || uVal === String(state.adminAuth.username || '').toLowerCase()) {
-              showToast('Username already in use', 'error');
-              return;
-            }
-            worker.username = uVal;
-            worker.password = pVal;
-            persistState(true);
-            renderPasswordsList(wId);
-            showToast(`Saved password for ${worker.name}`);
-            return;
-          }
-
-          const copyBtn = e.target.closest('.row-copy-creds-btn');
-          if (copyBtn) {
-            const wId = copyBtn.getAttribute('data-worker-id');
-            const worker = state.workers.find(x => x.id === wId);
-            if (!worker) return;
-            const temp = document.createElement('textarea');
-            temp.value = `Shift Portal — ${worker.name}\nUsername: ${worker.username}\nPassword: ${worker.password}`;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            temp.remove();
-            showToast(`Copied credentials for ${worker.name}`);
-          }
+        // Payment dates modal controls
+        document.getElementById('form-add-payment-date')?.addEventListener('submit', handleAddPaymentDateSubmit);
+        document.getElementById('payment-dates-list')?.addEventListener('click', e => {
+          const delBtn = e.target.closest('.delete-pay-date-btn');
+          if (!delBtn || !requireAdmin()) return;
+          const workerId = document.getElementById('payment-dates-worker-id').value;
+          const payId = delBtn.getAttribute('data-pay-id');
+          const worker = state.workers.find(w => w.id === workerId);
+          if (!worker || !Array.isArray(worker.paymentDates)) return;
+          worker.paymentDates = worker.paymentDates.filter(p => p.id !== payId);
+          renderPaymentDatesList(worker);
+          persistState(true);
+          showToast('Removed payment date');
         });
 
         // Summary & Settings modal controls
