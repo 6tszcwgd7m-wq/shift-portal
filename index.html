@@ -1459,6 +1459,14 @@
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
 
+      // Firebase Realtime Database strips empty arrays ([]) on save, which previously caused
+      // deleted shifts or emptied lists to fall back to DEFAULT_STATE on refresh.
+      function toArraySafe(val) {
+        if (Array.isArray(val)) return val;
+        if (val && typeof val === 'object') return Object.values(val);
+        return [];
+      }
+
       function normalizeState(raw) {
         const base = cloneDefaultState();
         if (!raw || typeof raw !== 'object') return base;
@@ -1474,8 +1482,8 @@
         if (raw.fx && typeof raw.fx === 'object') {
           base.fx = { ...base.fx, ...raw.fx };
         }
-        if (Array.isArray(raw.rammahShifts)) {
-          base.rammahShifts = raw.rammahShifts.map((s, idx) => ({
+        if ('rammahShifts' in raw) {
+          base.rammahShifts = toArraySafe(raw.rammahShifts).map((s, idx) => ({
             id: String(s.id || `r-norm-${idx}`),
             date: String(s.date || '—'),
             site: String(s.site || ''),
@@ -1486,8 +1494,8 @@
             needsReview: Boolean(s.needsReview),
           }));
         }
-        if (Array.isArray(raw.workers)) {
-          base.workers = raw.workers.map((w, idx) => {
+        if ('workers' in raw) {
+          base.workers = toArraySafe(raw.workers).map((w, idx) => {
             const safeName = String(w.name || `Worker ${idx + 1}`);
             const fallbackUser = safeName.toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, '') || `worker${idx + 1}`;
             const safeUser = String(w.username || fallbackUser).toLowerCase();
@@ -1503,25 +1511,21 @@
               commission: isComm,
               commissionRate: isComm ? Math.max(0, rawCustomComm) : 0,
               notes: String(w.notes || ''),
-              paymentDates: Array.isArray(w.paymentDates)
-                ? w.paymentDates.map((p, pIdx) => ({
-                    id: String(p.id || `pay-${idx}-${pIdx}`),
-                    date: String(p.date || ''),
-                    amountNote: String(p.amountNote || ''),
-                    note: String(p.note || ''),
-                  }))
-                : [],
+              paymentDates: toArraySafe(w.paymentDates).map((p, pIdx) => ({
+                id: String(p.id || `pay-${idx}-${pIdx}`),
+                date: String(p.date || ''),
+                amountNote: String(p.amountNote || ''),
+                note: String(p.note || ''),
+              })),
               outOfPocketRShifts: Math.max(0, Number(w.outOfPocketRShifts) || 0),
-              shifts: Array.isArray(w.shifts)
-                ? w.shifts.map((s, sIdx) => ({
-                    id: String(s.id || `s-norm-${idx}-${sIdx}`),
-                    date: String(s.date || '—'),
-                    site: String(s.site || ''),
-                    count: Number(s.count) || 0,
-                    needsReview: Boolean(s.needsReview),
-                    paidFromWork: Boolean(s.paidFromWork),
-                  }))
-                : [],
+              shifts: toArraySafe(w.shifts).map((s, sIdx) => ({
+                id: String(s.id || `s-norm-${idx}-${sIdx}`),
+                date: String(s.date || '—'),
+                site: String(s.site || ''),
+                count: Number(s.count) || 0,
+                needsReview: Boolean(s.needsReview),
+                paidFromWork: Boolean(s.paidFromWork),
+              })),
             };
           });
         }
