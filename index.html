@@ -542,6 +542,17 @@
             <input id="shift-workpaid-checkbox" type="checkbox" class="accent-sky-400 rounded w-4 h-4" />
             <span>Mark with <strong class="text-sky-400">✅</strong> (Directly paid from work)</span>
           </label>
+          <div class="p-2.5 rounded-xl bg-void-900 border border-void-700 flex items-center justify-between gap-2">
+            <label for="shift-paid-source-select" class="text-xs font-bold text-zinc-300">
+              Worker Shift Paid From:
+            </label>
+            <select id="shift-paid-source-select" class="px-2.5 py-1.5 rounded-lg bg-void-950 border border-void-700 text-xs font-semibold text-white focus:outline-none focus:border-ember-500">
+              <option value="unpaid">Unpaid</option>
+              <option value="work">Paid from Work (✅)</option>
+              <option value="savings">Paid out of Savings (R)</option>
+              <option value="own_shifts">Paid from My Shifts (R)</option>
+            </select>
+          </div>
           <label class="flex items-center gap-2.5 text-xs text-zinc-300 cursor-pointer">
             <input id="shift-spent-checkbox" type="checkbox" class="accent-rose-500 rounded w-4 h-4" />
             <span>Mark as <strong class="text-rose-400">✅\</strong> (Rammah received &amp; spent — excluded from totals)</span>
@@ -595,6 +606,17 @@
             <input id="edit-shift-workpaid" type="checkbox" class="accent-sky-400 rounded w-4 h-4" />
             <span>Directly paid from work (<strong class="text-sky-400">✅</strong>)</span>
           </label>
+          <div id="edit-shift-paid-source-wrapper" class="p-2.5 rounded-xl bg-void-900 border border-void-700 flex items-center justify-between gap-2">
+            <label for="edit-shift-paid-source" class="text-xs font-bold text-zinc-300">
+              Paid From:
+            </label>
+            <select id="edit-shift-paid-source" class="px-2.5 py-1.5 rounded-lg bg-void-950 border border-void-700 text-xs font-semibold text-white focus:outline-none focus:border-ember-500">
+              <option value="unpaid">Unpaid</option>
+              <option value="work">Work (✅)</option>
+              <option value="savings">Savings</option>
+              <option value="own_shifts">My Shifts</option>
+            </select>
+          </div>
           <label id="edit-shift-spent-wrapper" class="hidden flex items-center gap-2.5 text-xs text-rose-300 cursor-pointer">
             <input id="edit-shift-spent" type="checkbox" class="accent-rose-500 rounded w-4 h-4" />
             <span>Received &amp; spent (<strong class="text-rose-400">✅\</strong> — excluded from totals)</span>
@@ -1514,6 +1536,54 @@
         return Number(state.settings.commissionRate) || 300;
       }
 
+      // Normalize per-shift payment source ('unpaid' | 'work' | 'savings' | 'own_shifts')
+      function getShiftPaidSource(shift) {
+        if (!shift) return 'unpaid';
+        if (shift.paidSource === 'work' || shift.paidSource === 'savings' || shift.paidSource === 'own_shifts') {
+          return shift.paidSource;
+        }
+        return shift.paidFromWork ? 'work' : 'unpaid';
+      }
+
+      function applyShiftPaidSource(shift, source) {
+        const clean = ['work', 'savings', 'own_shifts'].includes(source) ? source : 'unpaid';
+        shift.paidSource = clean;
+        shift.paidFromWork = clean === 'work';
+      }
+
+      function getWorkerShiftPaymentBreakdown(worker) {
+        const shifts = Array.isArray(worker && worker.shifts) ? worker.shifts : [];
+        let shiftWorkShifts = 0;
+        let shiftSavingsShifts = 0;
+        let shiftOwnShifts = 0;
+
+        shifts.forEach(s => {
+          const src = getShiftPaidSource(s);
+          const cnt = Number(s.count || 0);
+          if (src === 'work') shiftWorkShifts += cnt;
+          else if (src === 'savings') shiftSavingsShifts += cnt;
+          else if (src === 'own_shifts') shiftOwnShifts += cnt;
+        });
+
+        const legacyRShifts = Number(worker && worker.outOfPocketRShifts ? worker.outOfPocketRShifts : 0);
+        const legacySource = worker && worker.outOfPocketRSource === 'own_shifts' ? 'own_shifts' : 'savings';
+        const totalSavingsShifts = shiftSavingsShifts + (legacySource === 'savings' ? legacyRShifts : 0);
+        const totalOwnShifts = shiftOwnShifts + (legacySource === 'own_shifts' ? legacyRShifts : 0);
+        const totalRShifts = totalSavingsShifts + totalOwnShifts;
+        const totalPaidShifts = shiftWorkShifts + totalRShifts;
+
+        return {
+          shiftWorkShifts,
+          shiftSavingsShifts,
+          shiftOwnShifts,
+          legacyRShifts,
+          totalSavingsShifts,
+          totalOwnShifts,
+          totalRShifts,
+          totalPaidShifts,
+        };
+      }
+
       function renderWorkerPortal(worker) {
         const baseRate = Number(state.settings.shiftRate) || 1800;
         const commDeduction = getWorkerCommissionDeduction(worker);
@@ -1522,12 +1592,8 @@
         const totalShifts = worker.shifts.reduce((sum, s) => sum + Number(s.count || 0), 0);
         const totalPaymentTL = totalShifts * workerShiftRate;
 
-        const paidFromWorkShifts = worker.shifts
-          .filter(s => s.paidFromWork)
-          .reduce((sum, s) => sum + Number(s.count || 0), 0);
-        const rShiftsPaid = Number(worker.outOfPocketRShifts || 0);
-
-        const totalPaidShifts = Math.min(totalShifts, paidFromWorkShifts + rShiftsPaid);
+        const breakdown = getWorkerShiftPaymentBreakdown(worker);
+        const totalPaidShifts = Math.min(totalShifts, breakdown.totalPaidShifts);
         const paidAmountTL = totalPaidShifts * workerShiftRate;
         const unpaidShifts = Math.max(0, totalShifts - totalPaidShifts);
         const leftUnpaidTL = Math.max(0, totalPaymentTL - paidAmountTL);
@@ -1650,7 +1716,9 @@
                               <div class="min-w-0">
                                 <div class="text-sm font-medium text-white truncate">${escapeHtml(s.site)}</div>
                                 <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                                  ${s.paidFromWork ? '<span class="text-[11px] font-semibold text-emerald-400">✅ Paid</span>' : ''}
+                                  ${getShiftPaidSource(s) === 'work' ? '<span class="text-[11px] font-semibold text-sky-400">✅ Paid from Work</span>' : ''}
+                                  ${getShiftPaidSource(s) === 'savings' ? '<span class="text-[11px] font-semibold text-emerald-400">✅ Paid (Savings)</span>' : ''}
+                                  ${getShiftPaidSource(s) === 'own_shifts' ? '<span class="text-[11px] font-semibold text-amber-300">✅ Paid (My Shifts)</span>' : ''}
                                   ${s.needsReview ? '<span class="text-[11px] font-semibold text-amber-300">❔ Under review</span>' : ''}
                                 </div>
                               </div>
@@ -1699,11 +1767,12 @@
 
         const workersComputed = state.workers.map(w => {
           const totalShifts = w.shifts.reduce((sum, s) => sum + Number(s.count || 0), 0);
-          const rShifts = Number(w.outOfPocketRShifts || 0);
-          const rSource = w.outOfPocketRSource === 'own_shifts' ? 'own_shifts' : 'savings';
-          const workPaidShifts = w.shifts
-            .filter(s => s.paidFromWork)
-            .reduce((sum, s) => sum + Number(s.count || 0), 0);
+          const breakdown = getWorkerShiftPaymentBreakdown(w);
+          const rShifts = breakdown.totalRShifts;
+          const rSavingsShifts = breakdown.totalSavingsShifts;
+          const rOwnShifts = breakdown.totalOwnShifts;
+          const rSource = rOwnShifts > 0 && rSavingsShifts === 0 ? 'own_shifts' : (w.outOfPocketRSource === 'own_shifts' ? 'own_shifts' : 'savings');
+          const workPaidShifts = breakdown.shiftWorkShifts;
 
           paidFromWorkShifts += workPaidShifts;
 
@@ -1718,11 +1787,8 @@
 
           workersTotalShifts += totalShifts;
           totalRShifts += rShifts;
-          if (rSource === 'own_shifts') {
-            totalROwnShifts += rShifts;
-          } else {
-            totalRSavingsShifts += rShifts;
-          }
+          totalRSavingsShifts += rSavingsShifts;
+          totalROwnShifts += rOwnShifts;
           if (w.commission) {
             totalCommissionShifts += totalShifts;
             totalCommissionTL += commissionEarnedTL;
@@ -1733,6 +1799,8 @@
             ...w,
             totalShifts,
             rShifts,
+            rSavingsShifts,
+            rOwnShifts,
             rSource,
             workPaidShifts,
             workerCommDeduction,
@@ -2300,14 +2368,18 @@
                         ? '<div class="px-4 py-4 text-xs text-zinc-500 text-center">No shifts logged yet.</div>'
                         : visibleShifts
                             .map(
-                              s => `
-                              <div class="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-void-800/50 transition">
+                              s => {
+                                const paidSrc = getShiftPaidSource(s);
+                                return `
+                              <div class="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-void-800/50 transition flex-wrap">
                                 <div class="flex items-center gap-2.5 min-w-0">
                                   <span class="px-2 py-0.5 rounded bg-void-900 border border-void-700 font-mono text-[11px] text-zinc-300 shrink-0">
                                     ${escapeHtml(s.date)}
                                   </span>
                                   <span class="text-xs sm:text-sm text-zinc-200 truncate">${escapeHtml(s.site)}</span>
-                                  ${s.paidFromWork ? '<span class="text-[11px] font-bold text-sky-400 shrink-0">✅</span>' : ''}
+                                  ${paidSrc === 'work' ? '<span class="text-[11px] font-bold text-sky-400 shrink-0">✅ Work</span>' : ''}
+                                  ${paidSrc === 'savings' ? '<span class="text-[11px] font-bold text-emerald-400 shrink-0">✅ Savings</span>' : ''}
+                                  ${paidSrc === 'own_shifts' ? '<span class="text-[11px] font-bold text-amber-300 shrink-0">✅ My Shifts</span>' : ''}
                                   ${s.needsReview ? '<span class="text-xs shrink-0">❔</span>' : ''}
                                 </div>
 
@@ -2315,10 +2387,21 @@
                                   <span class="font-mono text-xs font-bold text-white bg-void-900 px-2 py-0.5 rounded border border-void-700">
                                     ${fmtShift(s.count)}
                                   </span>
-                                  <button type="button" data-action="toggle-workpaid" data-owner="${escapeHtml(w.id)}" data-shift-id="${escapeHtml(s.id)}" title="Toggle ✅ Paid from Work"
-                                    class="shift-action-btn px-1.5 py-1 rounded text-[11px] border transition cursor-pointer ${s.paidFromWork ? 'bg-sky-500/20 border-sky-500/50 text-sky-300' : 'bg-void-900 border-void-700 text-zinc-500 hover:text-zinc-200'}">
-                                    ✅
-                                  </button>
+                                  <select data-owner="${escapeHtml(w.id)}" data-shift-id="${escapeHtml(s.id)}" aria-label="Paid from for shift ${escapeHtml(s.site)}"
+                                    class="shift-paid-source-select px-2 py-1 rounded-lg bg-void-950 border border-void-700 text-[11px] font-semibold focus:outline-none focus:border-ember-500 cursor-pointer ${
+                                      paidSrc === 'work'
+                                        ? 'text-sky-300 border-sky-500/40'
+                                        : paidSrc === 'savings'
+                                          ? 'text-emerald-300 border-emerald-500/40'
+                                          : paidSrc === 'own_shifts'
+                                            ? 'text-amber-300 border-amber-500/40'
+                                            : 'text-zinc-400'
+                                    }">
+                                    <option value="unpaid" ${paidSrc === 'unpaid' ? 'selected' : ''}>Paid from...</option>
+                                    <option value="work" ${paidSrc === 'work' ? 'selected' : ''}>Work (✅)</option>
+                                    <option value="savings" ${paidSrc === 'savings' ? 'selected' : ''}>Savings</option>
+                                    <option value="own_shifts" ${paidSrc === 'own_shifts' ? 'selected' : ''}>My Shifts</option>
+                                  </select>
                                   <button type="button" data-action="toggle-review" data-owner="${escapeHtml(w.id)}" data-shift-id="${escapeHtml(s.id)}" title="Toggle ❔ Review"
                                     class="shift-action-btn px-1.5 py-1 rounded text-[11px] border transition cursor-pointer ${s.needsReview ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-void-900 border-void-700 text-zinc-500 hover:text-zinc-200'}">
                                     ❔
@@ -2329,7 +2412,8 @@
                                   </button>
                                 </div>
                               </div>
-                            `
+                            `;
+                              }
                             )
                             .join('')
                     }
@@ -2494,6 +2578,8 @@
         document.getElementById('shift-site-input').value = '';
         document.getElementById('shift-review-checkbox').checked = false;
         document.getElementById('shift-workpaid-checkbox').checked = false;
+        const paidSrcSelect = document.getElementById('shift-paid-source-select');
+        if (paidSrcSelect) paidSrcSelect.value = 'unpaid';
         document.getElementById('shift-spent-checkbox').checked = false;
 
         openModalById('modal-log-shift');
@@ -2515,7 +2601,10 @@
         const count = parseFloat(document.getElementById('shift-count-input').value);
         const site = document.getElementById('shift-site-input').value.trim();
         const needsReview = document.getElementById('shift-review-checkbox').checked;
-        const paidFromWork = document.getElementById('shift-workpaid-checkbox').checked;
+        const workPaidCheckbox = document.getElementById('shift-workpaid-checkbox').checked;
+        const selectedPaidSource = document.getElementById('shift-paid-source-select')?.value || 'unpaid';
+        const effectivePaidSource =
+          selectedPaidSource !== 'unpaid' ? selectedPaidSource : (workPaidCheckbox ? 'work' : 'unpaid');
         const spentFlag = document.getElementById('shift-spent-checkbox').checked;
 
         if (!date || !site || Number.isNaN(count) || count <= 0) {
@@ -2532,21 +2621,24 @@
               site,
               count,
               spentFlag,
-              paidFromWork,
+              paidFromWork: workPaidCheckbox || effectivePaidSource === 'work',
               archived: false,
               needsReview,
             });
           } else {
             const worker = state.workers.find(w => w.id === targetId);
             if (worker) {
-              worker.shifts.push({
+              const newShift = {
                 id: newShiftId,
                 date,
                 site,
                 count,
-                paidFromWork,
+                paidFromWork: effectivePaidSource === 'work',
+                paidSource: effectivePaidSource,
                 needsReview,
-              });
+              };
+              applyShiftPaidSource(newShift, effectivePaidSource);
+              worker.shifts.push(newShift);
             }
           }
         });
@@ -2566,6 +2658,7 @@
           label = 'RAMMAH (My Shifts)';
           document.getElementById('edit-shift-spent-wrapper').classList.remove('hidden');
           document.getElementById('edit-shift-spent').checked = Boolean(shift && shift.spentFlag);
+          document.getElementById('edit-shift-paid-source-wrapper')?.classList.add('hidden');
         } else {
           const worker = state.workers.find(w => w.id === ownerId);
           if (worker) {
@@ -2573,6 +2666,10 @@
             shift = worker.shifts.find(s => s.id === shiftId);
           }
           document.getElementById('edit-shift-spent-wrapper').classList.add('hidden');
+          const srcWrapper = document.getElementById('edit-shift-paid-source-wrapper');
+          const srcSelect = document.getElementById('edit-shift-paid-source');
+          if (srcWrapper) srcWrapper.classList.remove('hidden');
+          if (srcSelect) srcSelect.value = getShiftPaidSource(shift);
         }
 
         if (!shift) return;
@@ -2600,6 +2697,7 @@
         const site = document.getElementById('edit-shift-site').value.trim();
         const needsReview = document.getElementById('edit-shift-review').checked;
         const paidFromWork = document.getElementById('edit-shift-workpaid').checked;
+        const selectedSource = document.getElementById('edit-shift-paid-source')?.value || 'unpaid';
 
         if (ownerId === 'rammah') {
           const shift = state.rammahShifts.find(s => s.id === shiftId);
@@ -2619,7 +2717,8 @@
             shift.count = count;
             shift.site = site;
             shift.needsReview = needsReview;
-            shift.paidFromWork = paidFromWork;
+            const nextSource = selectedSource !== 'unpaid' ? selectedSource : (paidFromWork ? 'work' : 'unpaid');
+            applyShiftPaidSource(shift, nextSource);
           }
         }
 
@@ -3712,6 +3811,29 @@
 
           mainArea.addEventListener('change', e => {
             if (!requireAdmin()) return;
+
+            const shiftPaidSelect = e.target.closest('.shift-paid-source-select');
+            if (shiftPaidSelect) {
+              const ownerId = shiftPaidSelect.getAttribute('data-owner');
+              const shiftId = shiftPaidSelect.getAttribute('data-shift-id');
+              const nextSrc = shiftPaidSelect.value;
+              const worker = state.workers.find(w => w.id === ownerId);
+              const shift = worker && worker.shifts.find(s => s.id === shiftId);
+              if (worker && shift) {
+                applyShiftPaidSource(shift, nextSrc);
+                persistState(true);
+                const srcLabel =
+                  nextSrc === 'work'
+                    ? 'Work (✅)'
+                    : nextSrc === 'savings'
+                      ? 'Savings'
+                      : nextSrc === 'own_shifts'
+                        ? 'My Shifts'
+                        : 'Unpaid';
+                showToast(`${worker.name} shift: Paid from ${srcLabel}`);
+              }
+              return;
+            }
 
             const rSourceSelect = e.target.closest('.r-source-select');
             if (rSourceSelect) {
